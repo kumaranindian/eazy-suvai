@@ -1,0 +1,131 @@
+# M14 – AI features (descriptions, menu import, "Help me choose")
+
+Status: In progress
+Started: 2026-11-28
+Completed:
+
+## Goal
+
+Three paid AI features built on the Claude API, sold through the plans:
+
+1. **Dish descriptions** in English, Tamil and Arabic, reviewed by the owner before they go live.
+2. **Menu import** from photos or a PDF of a printed menu, reviewed before anything is saved.
+3. **"Help me choose"** chat on the public menu, recommending only dishes on that restaurant's live menu.
+
+## FRD coverage and scope decisions
+
+Not in FRD v1.1. Agreed with the product owner on 2026-11-28:
+
+- **Multilingual customer menu brought forward from Phase 2 (FRD §2.2, §6.3).** Approved Tamil and Arabic text is stored in the Translation entity (`restaurants/{rid}/translations/{iid}`, FRD §6.3: never duplicate items) and copied into the published snapshot. Approved English replaces the item's `description` after the owner confirms. The public menu gains an EN / தமிழ் / العربية switcher and RTL for Arabic.
+- **Variants (half/full, small/large, Phase 2):** no schema change. Each imported variant becomes its own item, for example "Chicken Biryani (Half)".
+- **Imported dishes are not live:** new categories created by an import start `active: false`; items added to existing categories are draft until the next publish (the publish dialog's "added N" shows them).
+- **Feature flags come from the plan:** `plans/{id}.limits.{aiDescriptions, aiChat, aiMenuImport}` and daily quotas, copied into `restaurants/{rid}.planFeatures`. Platform admins can override them per restaurant (`restaurants/{rid}.aiOverrides`, audited) and can run the owner AI features on any restaurant (support).
+- **Default daily quotas:** 100 descriptions, 5 imports, 500 chat messages per restaurant; 20 messages per chat session; 30 messages per hour per IP.
+- **Menu photos** are sent at 2048 px on the long edge (JPEG q85): legible small print at about half the image tokens of the 2576 px maximum.
+- Out of scope: ordering and cart (Phase 3), allergen data (Phase 2; the chat answers allergy questions only from labels and descriptions and always says to confirm with the staff).
+
+## Depends on
+
+M04, M06, M07, M10, M11 (all Done).
+
+## Inputs from other modules
+
+- M00: `assertOwner`, `assertAdmin`, `parseInput`, `appError`, `writeAudit` in `functions/src/lib/`. Error codes mirrored in `AppErrorCode` (core).
+- M04: item and category shape, `assertWithinLimit` and the counted-create transaction pattern in `menu-callables.ts`.
+- M06: snapshot builder (`publishing/snapshot.ts`, `SNAPSHOT_SCHEMA`), renderer `renderMenuPage()`.
+- M07: CSP with hashed inline scripts, `text.ts` for customer strings, `/e`-style Hosting rewrites.
+- M10: `planFeaturesFrom()` / `restaurantPlanFeatures()` in `lib/plan-limits.ts`, `syncPlanFeatures`.
+- M13: App Check (`ENFORCE_APP_CHECK`), `assertSignedIn` before parsing input.
+
+## Architecture
+
+- All Claude calls go through Cloud Functions. The key is the Secret Manager secret `ANTHROPIC_API_KEY` (`defineSecret`), bound only to the AI functions.
+- One client module, `functions/src/ai/claudeClient.ts`:
+  - models from config (`AI_MODEL_QUALITY` default `claude-sonnet-5-5`, `AI_MODEL_FAST` default `claude-haiku-5-5`);
+  - a timeout per call, and retries with exponential backoff and full jitter on 429, 5xx (including 529) and connection errors, at most 3 attempts; never on other 4xx;
+  - `max_tokens` on every call;
+  - JSON through **structured outputs** (`output_config.format` from a zod schema). Forced `tool_choice` is not used: `claude-sonnet-5-5` rejects it with a 400. Every result is validated again with zod; a failed validation retries once, then fails with `ai-failed`;
+  - a usage record per call (no prompt or customer text).
+- Prompts live in `functions/src/ai/prompts/*.ts`, each with a `version` string stored next to the content it produced.
+
+## Data model
+
+| Path | Fields | Written by |
+| --- | --- | --- |
+| `plans/{id}.limits` | adds `aiDescriptions`, `aiChat`, `aiMenuImport` (bool), `aiDailyDescriptions`, `aiDailyImports`, `aiDailyChat` (int) | Admin via `upsertPlan` |
+| `restaurants/{rid}.planFeatures` | adds the six fields above | Functions (plan sync) |
+| `restaurants/{rid}.aiOverrides` | `{descriptions?, chat?, menuImport?, dailyDescriptions?, dailyImports?, dailyChat?}` | Admin via `setAiOverrides` (audited) |
+| `restaurants/{rid}/aiDescriptions/{iid}` | `{en, ta, ar, status: draft|approved|edited|discarded, tone, languages, facts {ingredients?, cuisine?, spiceLevel?}, model, promptVersion, generatedAt, inputHash, reviewedAt?, reviewedBy?}` | Functions only; owner reads |
+| `restaurants/{rid}/translations/{iid}` | `{description: {ta?, ar?}, source: 'ai'|'owner', updatedAt}` | Functions only (approve); owner reads |
+| `restaurants/{rid}/menuImports/{importId}` | `{status: uploaded|processing|ready_for_review|committed|failed, files[], pages[], result, error?, model, promptVersion, createdAt, updatedAt, expireAt}` | Owner creates (`uploaded` only); Functions update |
+| `restaurants/{rid}/aiBatches/{batchId}` | `{anthropicBatchId, itemIds[], status, submittedAt, endedAt?, counts}` | Functions only |
+| `restaurants/{rid}/aiUsageDaily/{yyyy-MM-dd}` | `{counts {descriptions, imports, chat}, tokens {in, out, cacheRead, cacheWrite}, costMicroUsd, byModel {…}}` | Functions only; owner and admin read |
+| `aiUsage/{auto}` | `{feature, restaurantId, model, inputTokens, outputTokens, cacheReadTokens, cacheWriteTokens, latencyMs, ok, errorCode?, promptVersion, batch, at, expireAt}` (TTL 90 days) | Functions only |
+| `aiRateLimits/{key}` | `{count, windowStart, expireAt}` (TTL) | Functions only |
+
+Storage: `restaurants/{rid}/menu-imports/{importId}/{file}` (JPG, PNG, WebP, PDF; ≤ 10 MB; ≤ 10 files), owner create only. Deleted after 30 days by `purgeDaily`.
+
+Day keys use the restaurant's time zone (`dayKeyIn`, as analytics does).
+
+## Tasks
+
+### 1. Shared client and config
+
+- [x] `@anthropic-ai/sdk` dependency
+- [x] `ai/config.ts`: models, timeouts, token limits, price table, default quotas
+- [x] `ai/claudeClient.ts`: retries, structured output with zod validation and one retry, usage logging, typed errors
+- [x] `ai/usage.ts`: `aiUsage` event and `aiUsageDaily` roll-up with estimated cost
+- [x] `ai/access.ts`: plan flags + admin overrides, owner-or-admin check
+- [x] `ai/quota.ts`: per-restaurant daily quota (reserve in a transaction, release on failure)
+- [x] Error codes `ai-disabled`, `ai-quota-reached`, `ai-unavailable`, `ai-failed` (functions, Dart, arb)
+- [x] Plan fields in `plan-limits.ts` and the seed
+- [x] Unit tests
+
+### 2. Feature 1 – descriptions
+
+- [ ] Prompt `prompts/descriptions.ts`; callables `generateDishDescriptions`, `reviewDishDescription`, `generateDescriptionsForMenu`; schedule `pollAiBatches`
+- [ ] Snapshot schema 2 (`translations`), renderer language switcher, `text.ts` in ta/ar, RTL
+- [ ] Owner app: generate panel in the item editor, bulk action with progress, review (approve / regenerate / discard), Tamil and Arabic fonts
+- [ ] Rules for `aiDescriptions`, `translations`, `aiUsageDaily`
+
+### 3. Feature 3 – menu import
+
+- [ ] Storage rules; `processMenuImport` (sharp, PDF pages, merge, de-dup); `commitMenuImport` (transaction, plan limits)
+- [ ] Owner app: upload, review table with the photo beside it, import, "Generate descriptions"
+- [ ] Rules for `menuImports`; 30-day cleanup in `purgeDaily`
+
+### 4. Feature 2 – Help me choose
+
+- [ ] `menuAssistant` HTTPS at `/{slug}/assist`: App Check verify, rate limits, prompt caching, grounding check
+- [ ] Public menu: lazy-loaded chat sheet, chips, dish cards, CSP update, size budget
+- [ ] Rules (`aiRateLimits` closed)
+
+### 5. Tests and evals
+
+- [ ] Unit tests for every function (mocked client): happy path, validation retry, 429 retry, quota, flag off, unauthorised, invalid input
+- [ ] Rules tests for every new path
+- [ ] `functions/test/evals/` and `npm run eval`
+
+### 6. Docs and admin
+
+- [ ] Admin app: AI overrides on the restaurant detail, AI usage page
+- [ ] `docs/AI_FEATURES.md`, `docs/architecture.md`, master plan
+
+## Acceptance
+
+- [ ] The key never reaches a client; only AI functions bind the secret.
+- [ ] Each feature refuses with `ai-disabled` when the plan and overrides turn it off, and with `ai-quota-reached` at the limit.
+- [ ] Nothing AI-generated reaches the public menu without owner approval.
+- [ ] Chat recommendations always come from the restaurant's live menu (server-side check).
+- [ ] Lint, typecheck and all tests pass.
+
+## Open items
+
+- `src/public/render-menu.emu.test.ts` "serves an active, published menu…" expects 304 and gets 200. It fails on the base commit 93c17ed too (live menu updates), so it is not caused by M14; fix separately.
+
+## Completion notes
+
+## Change log
+
+- 2026-11-28: Plan written; scope decisions agreed (above).
+- 2026-11-28: Step 1 done: `functions/src/ai/` (config, claudeClient, usage, access, quota), plan AI flags and quotas, error codes. Unit tests (37) and emulator tests (quota, usage) pass. Quality-tier calls send the server-side refusal fallback (`fallbacks: "default"`; off with `AI_REFUSAL_FALLBACK=false`).
