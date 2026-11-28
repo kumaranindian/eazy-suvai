@@ -96,7 +96,22 @@ export interface PlanFeatures extends PlanLimits {
   qrLogo: boolean;
   /** Hide "Powered by EazySuvai" on the public menu. */
   removeBranding: boolean;
+  /** M14: AI dish descriptions (Feature 1). */
+  aiDescriptions: boolean;
+  /** M14: menu import from photos (Feature 3). */
+  aiMenuImport: boolean;
+  /** M14: "Help me choose" chat on the public menu (Feature 2). */
+  aiChat: boolean;
+  /** M14: daily quotas per restaurant. */
+  aiDailyDescriptions: number;
+  aiDailyImports: number;
+  aiDailyChat: number;
 }
+
+/** M14 defaults (agreed 2026-11-28): AI is a Pro feature. */
+const AI_OFF = { aiDescriptions: false, aiMenuImport: false, aiChat: false } as const;
+const AI_ON = { aiDescriptions: true, aiMenuImport: true, aiChat: true } as const;
+const AI_QUOTAS = { aiDailyDescriptions: 100, aiDailyImports: 5, aiDailyChat: 500 } as const;
 
 /** FRD §4.11 MVP plans. Categories "unlimited" is stored as 10000 in the seed. */
 export const DEFAULT_PLAN_FEATURES: Readonly<Record<string, PlanFeatures>> = {
@@ -108,6 +123,8 @@ export const DEFAULT_PLAN_FEATURES: Readonly<Record<string, PlanFeatures>> = {
     analyticsDays: 7,
     qrLogo: false,
     removeBranding: false,
+    ...AI_OFF,
+    ...AI_QUOTAS,
   },
   pro: {
     ...DEFAULT_PLAN_LIMITS.pro,
@@ -117,6 +134,8 @@ export const DEFAULT_PLAN_FEATURES: Readonly<Record<string, PlanFeatures>> = {
     analyticsDays: 365,
     qrLogo: true,
     removeBranding: true,
+    ...AI_ON,
+    ...AI_QUOTAS,
   },
 };
 
@@ -146,6 +165,12 @@ export function planFeaturesFrom(planId: string, data: Record<string, unknown> |
     analyticsDays: intOf(l.analyticsDays, fallback.analyticsDays, 1, 3660),
     qrLogo: boolOf(l.qrLogo, fallback.qrLogo),
     removeBranding: boolOf(l.removeBranding, fallback.removeBranding),
+    aiDescriptions: boolOf(l.aiDescriptions, fallback.aiDescriptions),
+    aiMenuImport: boolOf(l.aiMenuImport, fallback.aiMenuImport),
+    aiChat: boolOf(l.aiChat, fallback.aiChat),
+    aiDailyDescriptions: intOf(l.aiDailyDescriptions, fallback.aiDailyDescriptions, 0, 100_000),
+    aiDailyImports: intOf(l.aiDailyImports, fallback.aiDailyImports, 0, 1_000),
+    aiDailyChat: intOf(l.aiDailyChat, fallback.aiDailyChat, 0, 1_000_000),
   };
 }
 
@@ -167,5 +192,11 @@ export function restaurantPlanFeatures(f: PlanFeatures): Record<string, unknown>
     analyticsDays: f.analyticsDays,
     qrLogo: f.qrLogo,
     removeBranding: f.removeBranding,
+    aiDescriptions: f.aiDescriptions,
+    aiMenuImport: f.aiMenuImport,
+    aiChat: f.aiChat,
+    aiDailyDescriptions: f.aiDailyDescriptions,
+    aiDailyImports: f.aiDailyImports,
+    aiDailyChat: f.aiDailyChat,
   };
 }

@@ -38,6 +38,13 @@ export const SEED_PLANS = [
       analyticsDays: 7,
       qrLogo: false,
       removeBranding: false,
+      // M14: AI is a Pro feature.
+      aiDescriptions: false,
+      aiMenuImport: false,
+      aiChat: false,
+      aiDailyDescriptions: 100,
+      aiDailyImports: 5,
+      aiDailyChat: 500,
     },
   },
   {
@@ -58,6 +65,12 @@ export const SEED_PLANS = [
       analyticsDays: 365,
       qrLogo: true,
       removeBranding: true,
+      aiDescriptions: true,
+      aiMenuImport: true,
+      aiChat: true,
+      aiDailyDescriptions: 100,
+      aiDailyImports: 5,
+      aiDailyChat: 500,
     },
   },
 ] as const;

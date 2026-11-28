@@ -54,6 +54,13 @@ export const upsertPlanSchema = z
         analyticsDays: z.number().int().min(1).max(3660),
         qrLogo: z.boolean(),
         removeBranding: z.boolean(),
+        // M14. Optional so an older admin app keeps the stored values.
+        aiDescriptions: z.boolean().optional(),
+        aiMenuImport: z.boolean().optional(),
+        aiChat: z.boolean().optional(),
+        aiDailyDescriptions: z.number().int().min(0).max(100_000).optional(),
+        aiDailyImports: z.number().int().min(0).max(1_000).optional(),
+        aiDailyChat: z.number().int().min(0).max(1_000_000).optional(),
       })
       .strict(),
     /** FR-077: copy the new flags to the plan's current subscribers now. */
@@ -61,6 +68,16 @@ export const upsertPlanSchema = z
     reason,
   })
   .strict();
+
+const AI_LIMIT_KEYS = ["aiDescriptions", "aiMenuImport", "aiChat", "aiDailyDescriptions", "aiDailyImports", "aiDailyChat"] as const;
+
+/** The stored M14 AI limits, kept when an edit leaves them out. */
+function keptAiLimits(before: Record<string, unknown> | undefined): Record<string, unknown> {
+  const limits = (before?.limits ?? {}) as Record<string, unknown>;
+  const kept: Record<string, unknown> = {};
+  for (const k of AI_LIMIT_KEYS) if (limits[k] !== undefined) kept[k] = limits[k];
+  return kept;
+}
 
 /** Callable `upsertPlan` (FR-076, FR-077). */
 export async function upsertPlan(db: Firestore, caller: CallerAuth | undefined | null, data: unknown): Promise<{ id: string; applied: number }> {
@@ -74,6 +91,7 @@ export async function upsertPlan(db: Firestore, caller: CallerAuth | undefined |
   const { applyToSubscribers, reason: why, id, ...plan } = input;
   const ref = db.doc(`plans/${id}`);
   const before = (await ref.get()).data();
+  plan.limits = { ...keptAiLimits(before), ...plan.limits };
   await ref.set({ ...plan, updatedAt: FieldValue.serverTimestamp(), updatedBy: admin.uid });
   let applied = 0;
   if (applyToSubscribers) {
