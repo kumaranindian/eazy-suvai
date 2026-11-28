@@ -22,6 +22,10 @@ enum AppErrorCode {
   publishBlocked('publish-blocked'),
   requestPending('request-pending'),
   alreadyOnPlan('already-on-plan'),
+  aiDisabled('ai-disabled'),
+  aiQuotaReached('ai-quota-reached'),
+  aiUnavailable('ai-unavailable'),
+  aiFailed('ai-failed'),
   network('network'),
   unknown('unknown');
 
@@ -56,6 +60,10 @@ extension AppErrorMessage on CoreLocalizations {
     AppErrorCode.publishBlocked => errorPublishBlocked,
     AppErrorCode.requestPending => errorRequestPending,
     AppErrorCode.alreadyOnPlan => errorAlreadyOnPlan,
+    AppErrorCode.aiDisabled => errorAiDisabled,
+    AppErrorCode.aiQuotaReached => errorAiQuotaReached,
+    AppErrorCode.aiUnavailable => errorAiUnavailable,
+    AppErrorCode.aiFailed => errorAiFailed,
     AppErrorCode.network => errorNetwork,
     AppErrorCode.unknown => errorUnknown,
   };

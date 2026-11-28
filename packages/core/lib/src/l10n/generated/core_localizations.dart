@@ -861,6 +861,30 @@ abstract class CoreLocalizations {
   /// In en, this message translates to:
   /// **'Your restaurant is already on this plan.'**
   String get errorAlreadyOnPlan;
+
+  /// Error ai-disabled (M14).
+  ///
+  /// In en, this message translates to:
+  /// **'This AI feature isn\'t included in your plan. Upgrade to use it.'**
+  String get errorAiDisabled;
+
+  /// Error ai-quota-reached (M14).
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve reached today\'s AI limit. It resets tomorrow.'**
+  String get errorAiQuotaReached;
+
+  /// Error ai-unavailable (M14): retryable.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI assistant is busy right now. Please try again in a moment.'**
+  String get errorAiUnavailable;
+
+  /// Error ai-failed (M14).
+  ///
+  /// In en, this message translates to:
+  /// **'The AI couldn\'t produce a usable result. Try again or write it yourself.'**
+  String get errorAiFailed;
 }
 
 class _CoreLocalizationsDelegate

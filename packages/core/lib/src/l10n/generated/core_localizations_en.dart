@@ -459,4 +459,20 @@ class CoreLocalizationsEn extends CoreLocalizations {
 
   @override
   String get errorAlreadyOnPlan => 'Your restaurant is already on this plan.';
+
+  @override
+  String get errorAiDisabled =>
+      'This AI feature isn\'t included in your plan. Upgrade to use it.';
+
+  @override
+  String get errorAiQuotaReached =>
+      'You\'ve reached today\'s AI limit. It resets tomorrow.';
+
+  @override
+  String get errorAiUnavailable =>
+      'The AI assistant is busy right now. Please try again in a moment.';
+
+  @override
+  String get errorAiFailed =>
+      'The AI couldn\'t produce a usable result. Try again or write it yourself.';
 }

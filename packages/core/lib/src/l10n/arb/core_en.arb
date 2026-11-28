@@ -570,5 +570,21 @@
   "errorAlreadyOnPlan": "Your restaurant is already on this plan.",
   "@errorAlreadyOnPlan": {
     "description": "Error already-on-plan (M10)."
+  },
+  "errorAiDisabled": "This AI feature isn't included in your plan. Upgrade to use it.",
+  "@errorAiDisabled": {
+    "description": "Error ai-disabled (M14)."
+  },
+  "errorAiQuotaReached": "You've reached today's AI limit. It resets tomorrow.",
+  "@errorAiQuotaReached": {
+    "description": "Error ai-quota-reached (M14)."
+  },
+  "errorAiUnavailable": "The AI assistant is busy right now. Please try again in a moment.",
+  "@errorAiUnavailable": {
+    "description": "Error ai-unavailable (M14): retryable."
+  },
+  "errorAiFailed": "The AI couldn't produce a usable result. Try again or write it yourself.",
+  "@errorAiFailed": {
+    "description": "Error ai-failed (M14)."
   }
 }

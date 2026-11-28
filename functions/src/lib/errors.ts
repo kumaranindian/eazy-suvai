@@ -34,6 +34,14 @@ export const AppErrorCode = {
   requestPending: "request-pending",
   /** The restaurant is already on that plan (M10). */
   alreadyOnPlan: "already-on-plan",
+  /** The AI feature is not in the plan or is turned off (M14). */
+  aiDisabled: "ai-disabled",
+  /** The daily AI quota is used up; `details.feature`, `details.limit` (M14). */
+  aiQuotaReached: "ai-quota-reached",
+  /** The AI service is busy or unreachable after retries; try again (M14). */
+  aiUnavailable: "ai-unavailable",
+  /** The AI could not produce a usable result (M14). */
+  aiFailed: "ai-failed",
   unknown: "unknown",
 } as const;
 
@@ -58,6 +66,10 @@ const httpsCodeFor: Record<AppErrorCode, FunctionsErrorCode> = {
   "publish-blocked": "failed-precondition",
   "request-pending": "failed-precondition",
   "already-on-plan": "failed-precondition",
+  "ai-disabled": "failed-precondition",
+  "ai-quota-reached": "resource-exhausted",
+  "ai-unavailable": "unavailable",
+  "ai-failed": "internal",
   "unknown": "internal",
 };
 
