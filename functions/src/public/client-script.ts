@@ -34,6 +34,9 @@
  *   `config/platform` (`live-limits.ts`).
  * - Keeps the chosen language (`<body data-lang>`, M14) in every URL it
  *   rewrites or fetches.
+ * - "Help me choose" (M14): shows the button when `<body data-assist>` is
+ *   set and loads the chat script (`data-assist-js`) on the first tap. A
+ *   new version is not swapped in while the chat is open.
  * - Analytics ({@link BEACON_SCRIPT}, M09).
  */
 
@@ -92,7 +95,8 @@ for(var m=0;m<links.length;m++){if(links[m].getAttribute("href")==="#"+sc.id)lin
 var em=d.querySelector("main .empty");if(em)em.hidden=on||n>0;
 if(fb){clr.hidden=!on;nm.hidden=!on||n>0;st.textContent=on?st.getAttribute("data-shown").replace("{count}",n):""}
 mores()}
-function init(){var nav=d.querySelector(".cats");links=nav?nav.querySelectorAll("a[href^='#']"):[];
+function init(){var ab=d.querySelector(".assist-btn");if(ab&&ds.assist&&ds.assistJs)ab.hidden=false;
+var nav=d.querySelector(".cats");links=nav?nav.querySelectorAll("a[href^='#']"):[];
 for(var i=0;i<links.length;i++){links[i].addEventListener("click",function(){var id=this.getAttribute("href").slice(1);
 setActive(id);track("cat",{id:id.replace(/^c-/,"")})})}
 if(io){io.disconnect();io=null}
@@ -107,6 +111,9 @@ for(var q=0;q<chips.length;q++){chips[q].addEventListener("click",function(){thi
 clr.addEventListener("click",function(){for(var i=0;i<chips.length;i++)chips[i].setAttribute("aria-pressed","false");refresh();if(chips[0])chips[0].focus()})}
 refresh()}
 init();
+var ld=0;d.addEventListener("click",function(e){var t=e.target;if(!t||!t.closest||!t.closest(".assist-btn"))return;
+if(w.esAssist)return w.esAssist.open();if(ld)return;ld=1;var s=d.createElement("script");s.src=ds.assistJs;
+s.onload=function(){if(w.esAssist)w.esAssist.open()};s.onerror=function(){ld=0};d.body.appendChild(s)});
 var V=+ds.v||0,busy=0,tm=0,t0=Date.now(),last=t0,over=0;
 function mins(k,x){return(+ds[k]||x)*6e4}
 function off(it,o){it.classList.toggle("sold-out",o);var bd=it.querySelector(".badge.sold"),mt=it.querySelector(".item-meta");
@@ -117,7 +124,7 @@ function avail(a){if(!a)return;var its=d.querySelectorAll("main .item"),ch=0;
 for(var i=0;i<its.length;i++){var it=its[i],v=a[it.getAttribute("data-id")];if(typeof v!=="boolean"||it.hasAttribute("data-off")!==v)continue;
 ch=1;off(it,!v)}
 if(ch)refresh()}
-function swap(v,a){busy=1;fetch(location.pathname+"?v="+v+(lq?"&"+lq:""),{credentials:"omit"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=0;
+function swap(v,a){busy=1;fetch(location.pathname+"?v="+v+(lq?"&"+lq:""),{credentials:"omit"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=0;if(w.esAssist&&w.esAssist.isOpen())return;
 var n=t?new DOMParser().parseFromString(t,"text/html"):null,nb=n&&n.body;if(!nb||!nb.querySelector("main"))return;
 var os=d.querySelector("head style"),ns=n.querySelector("head style");if(os&&ns)os.textContent=ns.textContent;d.title=n.title;
 nb.querySelectorAll("script,.splash").forEach(function(e){e.parentNode.removeChild(e)});

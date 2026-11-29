@@ -6,16 +6,28 @@
  * `ENFORCE_APP_CHECK=true` (prod) or `AI_ENFORCE_APP_CHECK=true` (turn it on
  * for the AI functions alone, for example in dev once debug tokens exist).
  */
+import { getAppCheck } from "firebase-admin/app-check";
 import { getFirestore } from "firebase-admin/firestore";
 import { getStorage } from "firebase-admin/storage";
 import * as logger from "firebase-functions/logger";
+import { defineSecret } from "firebase-functions/params";
 import { onDocumentUpdated } from "firebase-functions/v2/firestore";
-import { onCall } from "firebase-functions/v2/https";
+import { onCall, onRequest } from "firebase-functions/v2/https";
 import { onSchedule } from "firebase-functions/v2/scheduler";
 
+import { menuBaseUrl } from "../public/serve";
+import { handleAssistRequest } from "./assistant";
 import { anthropicApiKey } from "./claudeClient";
+import { aiEnforceAppCheck } from "./config";
 import * as descriptions from "./descriptions";
 import * as menuImport from "./menuImport";
+
+/**
+ * Key for hashing customer IP addresses in the chat rate limits (any long
+ * random string; `firebase functions:secrets:set AI_RATE_LIMIT_KEY`). A
+ * secret, so the stored hashes can't be reversed by trying every address.
+ */
+export const aiRateLimitKey = defineSecret("AI_RATE_LIMIT_KEY");
 
 /** The emulator scripts set this placeholder (scripts/write-emulator-secrets.mjs). */
 const PLACEHOLDER_KEY = /^emulator-placeholder/;
@@ -37,10 +49,6 @@ export function storageImportStore(): menuImport.ImportStore {
   };
 }
 
-/** Whether the AI functions enforce App Check. */
-export function aiEnforceAppCheck(env: NodeJS.ProcessEnv = process.env): boolean {
-  return env.ENFORCE_APP_CHECK === "true" || env.AI_ENFORCE_APP_CHECK === "true";
-}
 
 const callable = (timeoutSeconds: number) => ({
   secrets: [anthropicApiKey],
@@ -103,5 +111,40 @@ export const onMenuImportQueued = onDocumentUpdated(
       return;
     }
     await menuImport.runMenuImport(getFirestore(), after.ref, { store: storageImportStore() });
+  },
+);
+
+/** Origins the chat accepts: the menu site (and the emulator Hosting). */
+function chatOrigins(): string[] {
+  const base = menuBaseUrl();
+  return process.env.FUNCTIONS_EMULATOR === "true" ? [base, base.replace("127.0.0.1", "localhost")] : [base];
+}
+
+/**
+ * HTTPS: "Help me choose" on the public menu (Feature 2), `POST
+ * /{slug}/assist` through the menu site's Hosting rewrite. Public (customers
+ * are not signed in), so it checks App Check itself, consuming each
+ * limited-use token, and rate-limits by session and IP.
+ */
+export const menuAssistant = onRequest(
+  { secrets: [anthropicApiKey, aiRateLimitKey], timeoutSeconds: 30, memory: "512MiB", maxInstances: 20, concurrency: 40, invoker: "public" },
+  async (req, res) => {
+    const forwarded = String(req.headers["x-forwarded-for"] ?? "").split(",")[0].trim();
+    const headers: Record<string, string | undefined> = {};
+    for (const [k, v] of Object.entries(req.headers)) headers[k.toLowerCase()] = Array.isArray(v) ? v[0] : v;
+    const out = await handleAssistRequest(
+      getFirestore(),
+      { method: req.method, path: req.path, headers, body: req.rawBody, ip: forwarded || req.ip || "" },
+      {
+        enforceAppCheck: aiEnforceAppCheck(),
+        verifyAppCheck: async (token) => !(await getAppCheck().verifyToken(token, { consume: true })).alreadyConsumed,
+        allowedOrigins: chatOrigins(),
+        ipKey: aiRateLimitKey.value(),
+      },
+    ).catch((error: unknown) => {
+      logger.error("ai.chat.error", { error: error instanceof Error ? error.message : String(error) });
+      return { status: 500, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }, body: "{\"error\":\"internal\"}" };
+    });
+    res.status(out.status).set(out.headers).send(out.body);
   },
 );

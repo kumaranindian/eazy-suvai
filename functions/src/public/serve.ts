@@ -22,9 +22,12 @@ import { createHash } from "node:crypto";
 
 import type { Firestore } from "firebase-admin/firestore";
 
+import { aiAccessFor } from "../ai/access";
+import { aiEnforceAppCheck } from "../ai/config";
+import { ASSIST_SCRIPT, ASSIST_SCRIPT_HASH, ASSIST_SCRIPT_PATH } from "./assist-script";
 import { BODY_SCRIPT, HEAD_SCRIPT } from "./client-script";
 import { loadLiveState, loadMenu, resolveQr, sitemapEntries } from "./loader";
-import { renderMenuPage } from "./render-menu";
+import { renderMenuPage, type AssistOptions } from "./render-menu";
 import { routeOf } from "./routes";
 import { sitemapXml } from "./seo";
 import { STATE_STATUS, renderStatePage, type StateKind } from "./state-pages";
@@ -65,6 +68,8 @@ export interface ServeDeps {
   allowHttpImages?: boolean;
   /** Error logger. */
   logError?: (message: string, error: unknown) => void;
+  /** Environment for the chat settings (tests). */
+  env?: NodeJS.ProcessEnv;
 }
 
 /**
@@ -105,33 +110,78 @@ export function requestedLanguage(query: string): string | undefined {
 
 const sha256 = (s: string) => createHash("sha256").update(s, "utf8").digest("base64");
 
-/** Content-Security-Policy for HTML pages: only our two inline scripts may run. */
-export function contentSecurityPolicy(allowHttpImages = false): string {
+/**
+ * Content-Security-Policy for HTML pages: only our two inline scripts may
+ * run. With the chat (M14) also our chat script (`/_es/` on this origin)
+ * and, when App Check is on, reCAPTCHA Enterprise and the App Check token
+ * exchange.
+ */
+export function contentSecurityPolicy(allowHttpImages = false, assist?: { origin: string; appCheck: boolean }): string {
+  const scripts = [`'sha256-${sha256(HEAD_SCRIPT)}'`, `'sha256-${sha256(BODY_SCRIPT)}'`];
+  const connect = ["'self'"];
+  const frames: string[] = [];
+  if (assist) scripts.push(`${assist.origin}/_es/`);
+  if (assist?.appCheck) {
+    scripts.push("https://www.google.com/recaptcha/", "https://www.gstatic.com/recaptcha/");
+    connect.push("https://firebaseappcheck.googleapis.com", "https://www.google.com/recaptcha/");
+    frames.push("https://www.google.com/recaptcha/", "https://recaptcha.google.com/recaptcha/");
+  }
   return [
     "default-src 'none'",
-    `script-src 'sha256-${sha256(HEAD_SCRIPT)}' 'sha256-${sha256(BODY_SCRIPT)}'`,
+    `script-src ${scripts.join(" ")}`,
     "style-src 'unsafe-inline' https://fonts.googleapis.com",
     "font-src https://fonts.gstatic.com",
     `img-src https: data:${allowHttpImages ? " http:" : ""}`,
-    "connect-src 'self'",
+    `connect-src ${connect.join(" ")}`,
+    ...(frames.length > 0 ? [`frame-src ${frames.join(" ")}`] : []),
     "base-uri 'none'",
     "form-action 'none'",
     "frame-ancestors 'none'",
   ].join("; ");
 }
 
+/**
+ * App Check settings for the chat: reCAPTCHA Enterprise site key and the
+ * menu site's Firebase web app (`MENU_RECAPTCHA_SITE_KEY`,
+ * `MENU_FIREBASE_APP_ID`, `MENU_FIREBASE_API_KEY` in
+ * `functions/.env.<project>`; public values, not secrets).
+ *
+ * @return The settings; undefined when not configured.
+ */
+export function assistAppCheckConfig(env: NodeJS.ProcessEnv = process.env): AssistOptions["appCheck"] {
+  const siteKey = env.MENU_RECAPTCHA_SITE_KEY?.trim();
+  const appId = env.MENU_FIREBASE_APP_ID?.trim();
+  const apiKey = env.MENU_FIREBASE_API_KEY?.trim();
+  const project = projectIdOf(env);
+  if (!siteKey || !appId || !apiKey || !project) return undefined;
+  const ok = /^[A-Za-z0-9_-]{10,100}$/.test(siteKey) && /^[0-9]+:[0-9]+:web:[0-9a-f]+$/.test(appId) && /^[A-Za-z0-9_-]{20,60}$/.test(apiKey);
+  return ok ? { siteKey, appId, apiKey, project } : undefined;
+}
+
+/**
+ * The chat for a live menu, or undefined: the plan (or an admin override)
+ * must include it, and when App Check is enforced it must be configured,
+ * or the endpoint would refuse every message.
+ */
+export function assistFor(restaurant: Record<string, unknown>, slug: string, env: NodeJS.ProcessEnv = process.env): AssistOptions | undefined {
+  if (!aiAccessFor(restaurant, "chat").enabled) return undefined;
+  const appCheck = assistAppCheckConfig(env);
+  if (aiEnforceAppCheck(env) && !appCheck) return undefined;
+  return { endpoint: `/${slug}/assist`, scriptPath: ASSIST_SCRIPT_PATH, appCheck };
+}
+
 function etagOf(body: string): string {
   return `W/"${createHash("sha1").update(body, "utf8").digest("base64url")}"`;
 }
 
-function html(status: number, body: string, deps: ServeDeps, extra: Record<string, string> = {}): MenuResponse {
+function html(status: number, body: string, deps: ServeDeps, extra: Record<string, string> = {}, csp = contentSecurityPolicy(deps.allowHttpImages)): MenuResponse {
   return {
     status,
     body,
     headers: {
       "Content-Type": "text/html; charset=utf-8",
       "Cache-Control": CACHE_PUBLIC,
-      "Content-Security-Policy": contentSecurityPolicy(deps.allowHttpImages),
+      "Content-Security-Policy": csp,
       "X-Content-Type-Options": "nosniff",
       "Referrer-Policy": "strict-origin-when-cross-origin",
       ...extra,
@@ -179,6 +229,17 @@ export async function handleMenuRequest(db: Firestore, req: MenuRequest, deps: S
       return redirect(route.status, route.location);
     case "not-found":
       return statePage("not-found", deps);
+    case "assist-script":
+      if (route.hash !== ASSIST_SCRIPT_HASH) return { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": CACHE_PUBLIC }, body: "Not found\n" };
+      return withEtag(req, {
+        status: 200,
+        body: ASSIST_SCRIPT,
+        headers: {
+          "Content-Type": "text/javascript; charset=utf-8",
+          "Cache-Control": "public, max-age=31536000, immutable",
+          "X-Content-Type-Options": "nosniff",
+        },
+      });
     case "sitemap":
       return withEtag(req, {
         status: 200,
@@ -220,6 +281,7 @@ export async function handleMenuRequest(db: Firestore, req: MenuRequest, deps: S
       case "not-found":
         return statePage(m.kind, deps);
       case "live": {
+        const assist = assistFor(m.restaurant, m.slug, deps.env ?? process.env);
         const body = renderMenuPage(m.snapshot, {
           availability: m.availability,
           branding: m.branding,
@@ -230,8 +292,10 @@ export async function handleMenuRequest(db: Firestore, req: MenuRequest, deps: S
           live: `/${m.slug}/live.json`,
           liveLimits: m.limits,
           lang: requestedLanguage(req.query),
+          assist,
         });
-        return withEtag(req, html(200, body, deps));
+        const csp = contentSecurityPolicy(deps.allowHttpImages, assist ? { origin: baseUrl, appCheck: assist.appCheck !== undefined } : undefined);
+        return withEtag(req, html(200, body, deps, {}, csp));
       }
       }
     }

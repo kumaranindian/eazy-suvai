@@ -26,7 +26,7 @@ import type { MenuLanguage, MenuSnapshot, SnapshotImage, SnapshotItem, SnapshotL
 import { BODY_SCRIPT, HEAD_SCRIPT } from "./client-script";
 import { formatPrice } from "./format";
 import { anchorId, esc, safeUrl } from "./html";
-import { pageTitle, seoHead } from "./seo";
+import { jsonForScript, pageTitle, seoHead } from "./seo";
 import { LANGUAGE_NAMES, MENU_TEXT_EN, menuText, RTL_LANGUAGES, type MenuText } from "./text";
 
 /** Customer-facing words (kept as an export for the M06 callers). */
@@ -58,10 +58,25 @@ export interface RenderOptions {
    * snapshot offers it (`snapshot.languages`); otherwise English.
    */
   lang?: string;
+  /**
+   * "Help me choose" (M14, Feature 2): the chat endpoint and script, and
+   * the App Check settings when it is enforced. Unset: no chat.
+   */
+  assist?: AssistOptions;
   /** Extra tags for `<head>`. Must be safe HTML. */
   headExtra?: string;
   /** Extra HTML before `</body>`. Must be safe HTML. */
   bodyExtra?: string;
+}
+
+/** Chat settings for {@link RenderOptions.assist}. */
+export interface AssistOptions {
+  /** `/{slug}/assist`. */
+  endpoint: string;
+  /** `/_es/assist-{hash}.js`. */
+  scriptPath: string;
+  /** reCAPTCHA Enterprise and the web app, for limited-use App Check tokens. */
+  appCheck?: { siteKey: string; project: string; appId: string; apiKey: string };
 }
 
 interface ImgOptions {
@@ -191,6 +206,16 @@ export function hreflangLinks(s: MenuSnapshot, origin: string, slug: string): st
     .join("");
 }
 
+/**
+ * The "Help me choose" button (shown by the page script) and the chat's
+ * words as JSON data (not executed, so the CSP is unaffected).
+ */
+export function assistHtml(t: MenuText): string {
+  const sparkle = "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M12 2l2.2 6.3L20 10l-5.8 1.7L12 18l-2.2-6.3L4 10l5.8-1.7zM19 15l1 2.5 2.5 1-2.5 1L19 22l-1-2.5-2.5-1 2.5-1z\"/></svg>";
+  return `<button type="button" class="assist-btn" hidden>${sparkle}${esc(t.assist.button)}</button>
+<script type="application/json" id="es-assist-text">${jsonForScript(t.assist)}</script>`;
+}
+
 /** Three wisps of steam; their rise and fade is the `sp-steam` animation. */
 const STEAM = `<g class="sp-steam" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round">
 <path d="M44 46c-6-8 6-12 0-22"/><path d="M60 42c-6-8 6-12 0-22"/><path d="M76 46c-6-8 6-12 0-22"/></g>`;
@@ -314,6 +339,8 @@ const CSS = `${BASE_CSS}
 .no-cover h1{color:var(--es-on-primary);text-shadow:none}
 .logo{width:64px;height:64px;border-radius:14px;object-fit:cover;background:var(--es-surface);border:2px solid #fff;flex:none}
 .page{padding-bottom:8px}
+.assist-btn{position:fixed;inset-inline-end:16px;bottom:16px;z-index:30;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border-radius:999px;border:0;background:var(--es-primary);color:var(--es-on-primary);font:inherit;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer}
+.assist-btn svg{width:20px;height:20px}.has-assist footer{padding-bottom:88px}
 .langs{display:flex;flex-wrap:wrap;gap:4px;margin-inline-start:auto}
 .langs a{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;border-radius:999px;color:inherit;font-size:.9rem;text-decoration:none;border:1px solid rgba(255,255,255,.6)}
 .langs a[aria-current]{background:#fff;color:#111;font-weight:600}
@@ -438,10 +465,15 @@ export function renderMenuPage(s: MenuSnapshot, options: RenderOptions = {}): st
     ? seoHead(s, canonical, availability, lang) + (options.slug ? hreflangLinks(s, origin, options.slug) : "")
     : "";
   const switcher = options.slug && !options.draft ? languageSwitcherHtml(s, options.slug, lang, t) : "";
-  const bodyClass = `layout-${theme.layout} card-${theme.cardLayout} mode-${theme.mode}`;
+  const assist = scripts && !options.draft ? options.assist : undefined;
+  const bodyClass = `layout-${theme.layout} card-${theme.cardLayout} mode-${theme.mode}${assist ? " has-assist" : ""}`;
   const data = [
     options.slug ? ` data-slug="${esc(options.slug)}"` : "",
     lang !== "en" ? ` data-lang="${lang}"` : "",
+    assist ? ` data-assist="${esc(assist.endpoint)}" data-assist-js="${esc(assist.scriptPath)}"` : "",
+    assist?.appCheck
+      ? ` data-ac="${esc([assist.appCheck.siteKey, assist.appCheck.project, assist.appCheck.appId, assist.appCheck.apiKey].join("|"))}"`
+      : "",
     options.beacon ? ` data-beacon="${esc(options.beacon)}"` : "",
     scripts ? ` data-more="${esc(t.more)}" data-less="${esc(t.less)}" data-close="${esc(t.close)}" data-sold="${esc(t.soldOut)}"${hide ? " data-hide-off" : ""}` : "",
     scripts && options.version !== undefined ? ` data-v="${options.version}"` : "",
@@ -484,6 +516,7 @@ ${sections}
 </main>
 </div>
 <footer class="wrap">${options.branding === false ? "" : `${esc(t.poweredBy)} · `}<a href="/privacy">${esc(t.privacy)}</a> · <a href="/terms">${esc(t.terms)}</a></footer>
+${assist ? assistHtml(t) : ""}
 ${scripts ? `<script>${BODY_SCRIPT}</script>` : ""}
 ${options.bodyExtra ?? ""}
 </body>

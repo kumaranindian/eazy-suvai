@@ -12,6 +12,7 @@ export type Route =
   | { kind: "live"; slug: string }
   | { kind: "qr"; code: string }
   | { kind: "sitemap" }
+  | { kind: "assist-script"; hash: string }
   | { kind: "redirect"; location: string; status: 301 }
   | { kind: "not-found" };
 
@@ -43,6 +44,9 @@ export function routeOf(path: string, query = ""): Route {
     return { kind: "not-found" };
   }
   if (p === "/sitemap.xml") return { kind: "sitemap" };
+  // M14: the "Help me choose" chat script (content-hashed name).
+  const assist = /^\/_es\/assist-([a-f0-9]{10})\.js$/.exec(p);
+  if (assist) return { kind: "assist-script", hash: assist[1] };
 
   const qr = /^\/q\/([^/]+)\/?$/i.exec(p);
   if (qr) {

@@ -183,6 +183,12 @@
       "indexes": []
     },
     {
+      "collectionGroup": "aiRateLimits",
+      "fieldPath": "expireAt",
+      "ttl": true,
+      "indexes": []
+    },
+    {
       "collectionGroup": "aiBatches",
       "fieldPath": "status",
       "indexes": [
