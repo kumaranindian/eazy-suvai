@@ -141,6 +141,19 @@ class _PlanEditorState extends ConsumerState<PlanEditor> {
   late bool _premium = _limits['premiumThemes'] == true;
   late bool _qrLogo = _limits['qrLogo'] == true;
   late bool _removeBranding = _limits['removeBranding'] == true;
+  // M14: AI features in the plan and their daily quotas.
+  late bool _aiDescriptions = _limits['aiDescriptions'] == true;
+  late bool _aiMenuImport = _limits['aiMenuImport'] == true;
+  late bool _aiChat = _limits['aiChat'] == true;
+  late final _aiDailyDescriptions = TextEditingController(
+    text: '${_limits['aiDailyDescriptions'] ?? 100}',
+  );
+  late final _aiDailyImports = TextEditingController(
+    text: '${_limits['aiDailyImports'] ?? 5}',
+  );
+  late final _aiDailyChat = TextEditingController(
+    text: '${_limits['aiDailyChat'] ?? 500}',
+  );
   bool _apply = false;
   bool _saving = false;
   String? _error;
@@ -155,7 +168,16 @@ class _PlanEditorState extends ConsumerState<PlanEditor> {
 
   @override
   void dispose() {
-    for (final c in [_name, _items, _categories, _analytics, _prices]) {
+    for (final c in [
+      _name,
+      _items,
+      _categories,
+      _analytics,
+      _prices,
+      _aiDailyDescriptions,
+      _aiDailyImports,
+      _aiDailyChat,
+    ]) {
       c.dispose();
     }
     super.dispose();
@@ -206,6 +228,13 @@ class _PlanEditorState extends ConsumerState<PlanEditor> {
           'analyticsDays': int.tryParse(_analytics.text.trim()) ?? 7,
           'qrLogo': _qrLogo,
           'removeBranding': _removeBranding,
+          'aiDescriptions': _aiDescriptions,
+          'aiMenuImport': _aiMenuImport,
+          'aiChat': _aiChat,
+          'aiDailyDescriptions':
+              int.tryParse(_aiDailyDescriptions.text.trim()) ?? 0,
+          'aiDailyImports': int.tryParse(_aiDailyImports.text.trim()) ?? 0,
+          'aiDailyChat': int.tryParse(_aiDailyChat.text.trim()) ?? 0,
         },
         'applyToSubscribers': _apply,
       });
@@ -277,6 +306,35 @@ class _PlanEditorState extends ConsumerState<PlanEditor> {
                 onChanged: (v) => setState(() => _removeBranding = v),
                 title: Text(l10n.fieldRemoveBranding),
               ),
+              SwitchListTile(
+                key: CatalogKeys.field('aiDescriptions'),
+                value: _aiDescriptions,
+                onChanged: (v) => setState(() => _aiDescriptions = v),
+                title: Text(l10n.fieldAiDescriptions),
+              ),
+              number(
+                'aiDailyDescriptions',
+                l10n.fieldAiDailyDescriptions,
+                _aiDailyDescriptions,
+              ),
+              SwitchListTile(
+                key: CatalogKeys.field('aiMenuImport'),
+                value: _aiMenuImport,
+                onChanged: (v) => setState(() => _aiMenuImport = v),
+                title: Text(l10n.fieldAiMenuImport),
+              ),
+              number(
+                'aiDailyImports',
+                l10n.fieldAiDailyImports,
+                _aiDailyImports,
+              ),
+              SwitchListTile(
+                key: CatalogKeys.field('aiChat'),
+                value: _aiChat,
+                onChanged: (v) => setState(() => _aiChat = v),
+                title: Text(l10n.fieldAiChat),
+              ),
+              number('aiDailyChat', l10n.fieldAiDailyChat, _aiDailyChat),
               SwitchListTile(
                 value: _active,
                 onChanged: (v) => setState(() => _active = v),

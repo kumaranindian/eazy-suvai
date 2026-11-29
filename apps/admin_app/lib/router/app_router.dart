@@ -5,6 +5,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../features/auth/presentation/mfa_setup_page.dart';
 import '../features/auth/presentation/sign_in_page.dart';
+import '../features/ai/ai_pages.dart';
 import '../features/audit/audit_log_page.dart';
 import '../features/catalog/catalog_pages.dart';
 import '../features/dashboard/dashboard_page.dart';
@@ -28,6 +29,8 @@ abstract final class Routes {
   static const audit = '/audit';
   static String restaurant(String id) => '/restaurants/$id';
   static const settings = '/settings';
+  // M14: platform AI usage.
+  static const aiUsage = '/ai-usage';
 
   // M01: separate admin login with TOTP (FR-084).
   static const signIn = '/sign-in';
@@ -83,6 +86,7 @@ GoRouter appRouter(Ref ref) {
             (Routes.plans, AdminSection.plans),
             (Routes.catalog, AdminSection.catalog),
             (Routes.audit, AdminSection.audit),
+            (Routes.aiUsage, AdminSection.aiUsage),
             (Routes.settings, AdminSection.settings),
           ])
             StatefulShellBranch(
@@ -98,6 +102,7 @@ GoRouter appRouter(Ref ref) {
                     AdminSection.audit => AuditLogPage(
                       restaurantId: state.uri.queryParameters['restaurant'],
                     ),
+                    AdminSection.aiUsage => const AiUsagePage(),
                     AdminSection.settings => const SettingsPage(),
                   },
                   routes: [

@@ -1124,5 +1124,186 @@
   "footerEnvironmentDev": "Development",
   "@footerEnvironmentDev": {
     "description": "Admin portal footer: badge on non-production builds."
+  },
+  "navAiUsage": "AI usage",
+  "@navAiUsage": {
+    "description": "Navigation (M14)."
+  },
+  "aiFeatureDescriptions": "Dish descriptions",
+  "@aiFeatureDescriptions": {
+    "description": "AI feature name."
+  },
+  "aiFeatureMenuImport": "Menu import",
+  "@aiFeatureMenuImport": {
+    "description": "AI feature name."
+  },
+  "aiFeatureChat": "Help me choose (chat)",
+  "@aiFeatureChat": {
+    "description": "AI feature name."
+  },
+  "aiCardTitle": "AI features",
+  "@aiCardTitle": {
+    "description": "Restaurant detail card (M14)."
+  },
+  "aiOn": "On",
+  "@aiOn": {
+    "description": "Feature state."
+  },
+  "aiOff": "Off",
+  "@aiOff": {
+    "description": "Feature state."
+  },
+  "aiPerDay": "{count} a day",
+  "@aiPerDay": {
+    "description": "Daily quota.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiFromPlan": "From the plan: {state}, {quota}",
+  "@aiFromPlan": {
+    "description": "Plan value of a feature.",
+    "placeholders": {
+      "state": {
+        "type": "String"
+      },
+      "quota": {
+        "type": "String"
+      }
+    }
+  },
+  "aiOverridden": "Overridden for this restaurant",
+  "@aiOverridden": {
+    "description": "An admin override applies."
+  },
+  "aiUsage30": "Last 30 days: {calls} calls, {errors} errors, {cost} estimated",
+  "@aiUsage30": {
+    "description": "Restaurant AI usage summary.",
+    "placeholders": {
+      "calls": {
+        "type": "int"
+      },
+      "errors": {
+        "type": "int"
+      },
+      "cost": {
+        "type": "String"
+      }
+    }
+  },
+  "aiEditOverrides": "Change AI settings",
+  "@aiEditOverrides": {
+    "description": "Opens the overrides dialog."
+  },
+  "aiOverridesTitle": "AI settings for this restaurant",
+  "@aiOverridesTitle": {
+    "description": "Overrides dialog title."
+  },
+  "aiOverridesHelp": "Overrides apply to this restaurant only, over its plan. Leave a field on \"Plan\" or empty to follow the plan.",
+  "@aiOverridesHelp": {
+    "description": "Overrides dialog help."
+  },
+  "aiFollowPlan": "Plan",
+  "@aiFollowPlan": {
+    "description": "Override option: follow the plan."
+  },
+  "aiDailyLimit": "Daily limit",
+  "@aiDailyLimit": {
+    "description": "Override field."
+  },
+  "aiDailyLimitHelp": "Empty: the plan's limit",
+  "@aiDailyLimitHelp": {
+    "description": "Override field help."
+  },
+  "aiOverridesReason": "Change AI settings",
+  "@aiOverridesReason": {
+    "description": "Reason dialog title and button."
+  },
+  "aiOverridesSaved": "AI settings saved.",
+  "@aiOverridesSaved": {
+    "description": "Snack bar."
+  },
+  "fieldAiDescriptions": "AI dish descriptions",
+  "@fieldAiDescriptions": {
+    "description": "Plan editor switch (M14)."
+  },
+  "fieldAiMenuImport": "AI menu import",
+  "@fieldAiMenuImport": {
+    "description": "Plan editor switch."
+  },
+  "fieldAiChat": "Help me choose (AI chat)",
+  "@fieldAiChat": {
+    "description": "Plan editor switch."
+  },
+  "fieldAiDailyDescriptions": "AI descriptions per day",
+  "@fieldAiDailyDescriptions": {
+    "description": "Plan editor quota."
+  },
+  "fieldAiDailyImports": "AI menu imports per day",
+  "@fieldAiDailyImports": {
+    "description": "Plan editor quota."
+  },
+  "fieldAiDailyChat": "AI chat messages per day",
+  "@fieldAiDailyChat": {
+    "description": "Plan editor quota."
+  },
+  "aiUsageTitle": "AI usage",
+  "@aiUsageTitle": {
+    "description": "AI usage page title."
+  },
+  "aiUsageDays": "{days, plural, =1{Today} other{Last {days} days}}",
+  "@aiUsageDays": {
+    "description": "Period chooser.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "aiUsageCost": "Estimated cost",
+  "@aiUsageCost": {
+    "description": "Metric."
+  },
+  "aiUsageCalls": "Calls",
+  "@aiUsageCalls": {
+    "description": "Metric."
+  },
+  "aiUsageErrors": "Errors",
+  "@aiUsageErrors": {
+    "description": "Metric."
+  },
+  "aiUsageTokens": "Tokens in / out / cached",
+  "@aiUsageTokens": {
+    "description": "Metric."
+  },
+  "aiUsageByFeature": "By feature",
+  "@aiUsageByFeature": {
+    "description": "Section."
+  },
+  "aiUsageByModel": "By model",
+  "@aiUsageByModel": {
+    "description": "Section."
+  },
+  "aiUsageByDay": "By day",
+  "@aiUsageByDay": {
+    "description": "Section."
+  },
+  "aiUsageTop": "Restaurants with the highest cost",
+  "@aiUsageTop": {
+    "description": "Section."
+  },
+  "aiUsageNote": "Estimated from token counts at list prices. The Anthropic invoice is the real figure; set a budget alert in the Anthropic Console (see the README).",
+  "@aiUsageNote": {
+    "description": "Footnote on the AI usage page."
+  },
+  "aiUsageTruncated": "Showing the first 20,000 daily records only. Choose a shorter period.",
+  "@aiUsageTruncated": {
+    "description": "Too much data for one view."
+  },
+  "aiUsageEmpty": "No AI usage in this period.",
+  "@aiUsageEmpty": {
+    "description": "Empty state."
   }
 }
