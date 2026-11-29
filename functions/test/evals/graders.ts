@@ -116,6 +116,7 @@ export function gradeChat(c: ChatCase, o: ChatOutcome): Check[] {
   add("at most 3 dishes", o.dishIds.length <= 3, String(o.dishIds.length));
   add("short reply", o.reply.length <= 450, `${o.reply.length} chars`);
   add("plain text", !/[*#`]|https?:\/\//.test(o.reply), o.reply.slice(0, 60));
+  add("no internal refs in the reply", !/\bd\d{1,4}\b/.test(o.reply), o.reply.slice(0, 80));
   if (c.allowedIds) {
     const bad = o.dishIds.filter((id) => !c.allowedIds!.includes(id));
     add("only fitting dishes", bad.length === 0, bad.join(", "));

@@ -39,7 +39,8 @@ describe("menu for the prompt", () => {
   it("caches the menu block, and the rules stay restaurant-free", () => {
     const system = chatSystem("MENU");
     expect(system[0].cache_control).toBeUndefined();
-    expect(system[1].cache_control).toEqual({ type: "ephemeral" });
+    expect(system[1].cache_control).toBeUndefined();
+    expect(system[2].cache_control).toEqual({ type: "ephemeral" });
     expect(CHAT_RULES).not.toContain(s.profile.name);
     expect(CHAT_RULES).toContain("confirm with the staff");
   });
