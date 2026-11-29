@@ -11,12 +11,12 @@
     "build:watch": "tsc -p tsconfig.build.json --watch",
     "lint": "eslint . && tsc --noEmit -p tsconfig.json",
     "test": "jest",
-    "serve": "npm run build && firebase emulators:start --only functions",
+    "serve": "npm run build && node scripts/write-emulator-secrets.mjs && firebase emulators:start --only functions",
     "deploy": "firebase deploy --only functions",
     "logs": "firebase functions:log",
-    "test:emulators": "npm run build && node scripts/write-robots.mjs demo-eazysuvai && firebase emulators:exec --project demo-eazysuvai --only auth,firestore,functions,storage,hosting:menu --config ../firebase.json \"jest -c jest.emulator.config.js && node scripts/check-storage-urls.mjs\"",
-    "test:lighthouse": "npm run build && node scripts/write-robots.mjs demo-eazysuvai && firebase emulators:exec --project demo-eazysuvai --only firestore,functions,storage,hosting:menu --config ../firebase.json \"node scripts/lighthouse-budget.mjs\"",
-    "test:load": "npm run build && firebase emulators:exec --project demo-eazysuvai --only firestore,functions,hosting:menu --config ../firebase.json \"node scripts/load-test.mjs render && node scripts/load-test.mjs hosting\""
+    "test:emulators": "npm run build && node scripts/write-robots.mjs demo-eazysuvai && node scripts/write-emulator-secrets.mjs && firebase emulators:exec --project demo-eazysuvai --only auth,firestore,functions,storage,hosting:menu --config ../firebase.json \"jest -c jest.emulator.config.js && node scripts/check-storage-urls.mjs\"",
+    "test:lighthouse": "npm run build && node scripts/write-robots.mjs demo-eazysuvai && node scripts/write-emulator-secrets.mjs && firebase emulators:exec --project demo-eazysuvai --only firestore,functions,storage,hosting:menu --config ../firebase.json \"node scripts/lighthouse-budget.mjs\"",
+    "test:load": "npm run build && node scripts/write-emulator-secrets.mjs && firebase emulators:exec --project demo-eazysuvai --only firestore,functions,hosting:menu --config ../firebase.json \"node scripts/load-test.mjs render && node scripts/load-test.mjs hosting\""
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.14.0",

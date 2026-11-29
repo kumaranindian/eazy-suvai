@@ -292,6 +292,33 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // ---- M14: AI features --------------------------------------------------
+    //
+    // Everything AI writes goes through Functions (Admin SDK): owners and
+    // TOTP admins only read. Owners cannot write AI fields anywhere: items
+    // keep their whitelist above (description only, as before), and the
+    // restaurant root's aiOverrides / planFeatures are outside the owner
+    // whitelist. aiUsage (global events) and aiRateLimits stay closed.
+    match /restaurants/{rid}/aiDescriptions/{iid} {
+      allow read: if isOwner(rid) || isAdmin();
+      allow write: if false;
+    }
+
+    match /restaurants/{rid}/translations/{iid} {
+      allow read: if isOwner(rid) || isAdmin();
+      allow write: if false;
+    }
+
+    match /restaurants/{rid}/aiBatches/{batchId} {
+      allow read: if isOwner(rid) || isAdmin();
+      allow write: if false;
+    }
+
+    match /restaurants/{rid}/aiUsageDaily/{day} {
+      allow read: if isOwner(rid) || isAdmin();
+      allow write: if false;
+    }
+
     // Platform-managed dietary labels and item tags (FR-023, FR-033,
     // FR-104): read by owners and admins, written by Functions (M11).
     match /dietaryLabels/{id} {

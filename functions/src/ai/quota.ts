@@ -31,8 +31,11 @@ export interface QuotaReservation {
   /** Units used today including this reservation. */
   used: number;
   limit: number;
-  /** Gives the units back (best effort, never throws). */
-  release(): Promise<void>;
+  /**
+   * Gives units back (best effort, never throws): all that are still held,
+   * or `units` of them (a bulk run releases the dishes that failed).
+   */
+  release(units?: number): Promise<void>;
 }
 
 /** The quota day key for a restaurant. */
@@ -66,17 +69,18 @@ export async function reserveQuota(db: Firestore, req: QuotaRequest): Promise<Qu
     return current + units;
   });
 
-  let released = false;
+  let held = units;
   return {
     day,
     units,
     used,
     limit: req.limit,
-    async release() {
-      if (released) return;
-      released = true;
+    async release(count?: number) {
+      const give = Math.min(held, count === undefined ? held : Math.max(0, Math.floor(count)));
+      if (give <= 0) return;
+      held -= give;
       try {
-        await ref.set({ counts: { [req.feature]: FieldValue.increment(-units) } }, { merge: true });
+        await ref.set({ counts: { [req.feature]: FieldValue.increment(-give) } }, { merge: true });
       } catch (error) {
         logger.error("ai.quota.releaseFailed", {
           feature: req.feature,

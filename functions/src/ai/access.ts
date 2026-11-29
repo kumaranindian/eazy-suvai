@@ -71,7 +71,9 @@ export interface AiCaller {
  * - an owner passes `assertOwner` (verified email, claims, `ownerUid`, active
  *   restaurant); a platform admin passes `assertAdmin` (TOTP) and the
  *   restaurant must exist and be active;
- * - the feature must be on for the restaurant (`ai-disabled` otherwise).
+ * - the feature must be on for the restaurant (`ai-disabled` otherwise),
+ *   unless `requireEnabled` is false (reviewing results already generated
+ *   needs no Claude call, so it keeps working after a downgrade).
  *
  * @param auth The callable request's `auth`.
  * @param restaurantId Restaurant to act on.
@@ -83,7 +85,7 @@ export async function assertAiCaller(
   auth: CallerAuth | undefined | null,
   restaurantId: string,
   feature: AiFeature,
-  options: { db?: DocReader } = {},
+  options: { db?: DocReader; requireEnabled?: boolean } = {},
 ): Promise<AiCaller> {
   const caller = assertSignedIn(auth);
   let uid: string;
@@ -106,7 +108,7 @@ export async function assertAiCaller(
     restaurant = owner.restaurant;
   }
   const access = aiAccessFor(restaurant, feature);
-  if (!access.enabled) {
+  if (!access.enabled && options.requireEnabled !== false) {
     throw appError("ai-disabled", "This AI feature is not included in the restaurant's plan.", { feature });
   }
   return { uid, role, restaurantId, restaurant, access };
