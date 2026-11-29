@@ -57,7 +57,7 @@ M04, M06, M07, M10, M11 (all Done).
 | `restaurants/{rid}.aiOverrides` | `{descriptions?, chat?, menuImport?, dailyDescriptions?, dailyImports?, dailyChat?}` | Admin via `setAiOverrides` (audited) |
 | `restaurants/{rid}/aiDescriptions/{iid}` | `{en, ta, ar, status: draft|approved|edited|discarded, tone, languages, facts {ingredients?, cuisine?, spiceLevel?}, model, promptVersion, generatedAt, inputHash, reviewedAt?, reviewedBy?}` | Functions only; owner reads |
 | `restaurants/{rid}/translations/{iid}` | `{description: {ta?, ar?}, forDescription (hash of the English), forText (the English), source: 'ai'|'owner', updatedAt, updatedBy}` | Functions only (approve); owner reads |
-| `restaurants/{rid}/menuImports/{importId}` | `{status: uploaded|processing|ready_for_review|committed|failed, files[], pages[], result, error?, model, promptVersion, createdAt, updatedAt, expireAt}` | Owner creates (`uploaded` only); Functions update |
+| `restaurants/{rid}/menuImports/{importId}` | `{status: uploading|queued|processing|ready_for_review|committed|failed|discarded, files [{name, size}], quotaDay, result {categories [{key, name, description, existingCategoryId, items [{key, name, description, priceMinor|null, dietaryLabelId|null, confidence, page, duplicateOfItemId}]}], currency, detectedCurrency, pages [file index], warnings[]}, error?, model, promptVersion, created?, createdBy, createdAt, updatedAt, expireAt (+30 days)}` | Functions only (`startMenuImport` creates); owner and admin read |
 | `restaurants/{rid}/aiBatches/{batchId}` | `{feature, anthropicBatchId, itemIds[], inputHashes[], tone, languages, promptVersion, status: submitting|in_progress|processing|ended|failed, quotaDay, counts {total, processing?, succeeded, failed, written}, submittedAt, processingSince?, endedAt?}` | Functions only; owner and admin read |
 | `restaurants/{rid}/aiUsageDaily/{yyyy-MM-dd}` | `{counts {descriptions, imports, chat}, tokens {in, out, cacheRead, cacheWrite}, costMicroUsd, byModel {…}}` | Functions only; owner and admin read |
 | `aiUsage/{auto}` | `{feature, restaurantId, model, inputTokens, outputTokens, cacheReadTokens, cacheWriteTokens, latencyMs, ok, errorCode?, promptVersion, batch, at, expireAt}` (TTL 90 days) | Functions only |
@@ -90,9 +90,9 @@ Day keys use the restaurant's time zone (`dayKeyIn`, as analytics does).
 
 ### 3. Feature 3 – menu import
 
-- [ ] Storage rules; `processMenuImport` (sharp, PDF pages, merge, de-dup); `commitMenuImport` (transaction, plan limits)
-- [ ] Owner app: upload, review table with the photo beside it, import, "Generate descriptions"
-- [ ] Rules for `menuImports`; 30-day cleanup in `purgeDaily`
+- [x] Storage rules (owner uploads only while the import is `uploading`); `startMenuImport`, `processMenuImport` (files checked, one quota unit), trigger `onMenuImportQueued` (sharp 2048 px JPEG q85; PDFs split per page with `pdf-lib`, at most 20 pages; one Claude call per page, 3 at a time; merge, de-dup, existing-dish match), `commitMenuImport` (one transaction, plan limits, new categories inactive), `discardMenuImport`
+- [x] Owner app: `/menu/import` (pick photos or PDF with `file_picker`, upload under generated names, wait), review with the photo beside the list on wide screens (a dialog on phones), import, "Write descriptions with AI" for the new dishes; menu-page banner while reading or ready
+- [x] Rules for `menuImports` and `menu-imports/` files (`firestore-tests/test/menu-import.test.js`); 30-day cleanup in `purgeDaily` (`menuImports` in the report)
 
 ### 4. Feature 2 – Help me choose
 
@@ -128,6 +128,9 @@ Day keys use the restaurant's time zone (`dayKeyIn`, as analytics does).
 - **Translations follow the English.** `translations/{iid}.forDescription` is a hash of the English the owner approved them with. The snapshot copies them only while it still matches the item's description, so an English edit can never leave a contradicting Tamil or Arabic on the menu; the owner app shows "out of date" (it compares `forText`).
 - **Customer-facing Tamil and Arabic strings** (`MENU_TEXT_TA`, `MENU_TEXT_AR` in `functions/src/public/text.ts`) need a native speaker's review before launch. The state pages stay English.
 - **Emulator:** functions that bind a secret make each emulator worker ask Secret Manager, which a demo project cannot answer; triggers then ran late (admin.emu stats test). `scripts/write-emulator-secrets.mjs` writes a git-ignored placeholder `functions/.secret.local` before every emulator script.
+- **Import prices** come from the model as plain digits ("249", "12.5") and become integer minor units on the server (`priceToMinor`); anything else is left empty for the owner. Dietary marks map to platform labels by icon; "unknown" must be chosen by the owner before importing.
+- **The import trigger skips** when the key is the emulator placeholder; emulator tests call `runMenuImport` with a fake client.
+- Camera capture is not offered in the import picker (photos are taken with the phone camera first); `image_picker` could add it later.
 - Description language choice on the public menu is a link (`?lang=`); it is not remembered across visits.
 
 ## Completion notes
@@ -135,5 +138,6 @@ Day keys use the restaurant's time zone (`dayKeyIn`, as analytics does).
 ## Change log
 
 - 2026-11-28: Plan written; scope decisions agreed (above).
+- 2026-11-29: Feature 3 done: menu import backend, rules, purge, owner app import and review. Tests: functions unit 423, AI and lifecycle emulator 42, rules 173, owner app 257.
 - 2026-11-29: Feature 1 done: descriptions backend (sync up to 20 dishes, Message Batches above), public menu in Tamil and Arabic, owner app review UI. Tests: functions unit 407, AI emulator 24, rules 169, owner app 252, core 238, admin app 54.
 - 2026-11-28: Step 1 done: `functions/src/ai/` (config, claudeClient, usage, access, quota), plan AI flags and quotas, error codes. Unit tests (37) and emulator tests (quota, usage) pass. Quality-tier calls send the server-side refusal fallback (`fallbacks: "default"`; off with `AI_REFUSAL_FALLBACK=false`).
