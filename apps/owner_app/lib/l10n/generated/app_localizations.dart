@@ -3723,6 +3723,354 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Privacy policy'**
   String get legalPrivacy;
+
+  /// Item editor: heading of the AI description card (M14).
+  ///
+  /// In en, this message translates to:
+  /// **'AI description'**
+  String get aiPanelTitle;
+
+  /// Item editor: AI card text before anything was generated.
+  ///
+  /// In en, this message translates to:
+  /// **'Let AI write this dish\'s description in English, Tamil and Arabic. Nothing changes on your menu until you approve it and publish.'**
+  String get aiPanelIntro;
+
+  /// Item editor: starts AI description writing.
+  ///
+  /// In en, this message translates to:
+  /// **'Write with AI'**
+  String get aiWriteButton;
+
+  /// Shown while Claude writes.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing…'**
+  String get aiWriting;
+
+  /// Item editor: a draft is waiting for review.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the text, edit it if you like, then approve.'**
+  String get aiDraftReady;
+
+  /// Approve an AI draft.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get aiApprove;
+
+  /// Ask for a new AI draft.
+  ///
+  /// In en, this message translates to:
+  /// **'Write again'**
+  String get aiRegenerate;
+
+  /// Throw away an AI draft.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get aiDiscard;
+
+  /// Approve is disabled while the item form has unsaved edits.
+  ///
+  /// In en, this message translates to:
+  /// **'Save or cancel your other changes before approving.'**
+  String get aiSaveFirst;
+
+  /// Snack bar after approving.
+  ///
+  /// In en, this message translates to:
+  /// **'Description approved. Publish to show it to customers.'**
+  String get aiApproved;
+
+  /// Snack bar after discarding.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft discarded.'**
+  String get aiDiscarded;
+
+  /// Item editor: which translations are approved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved translations: {languages}'**
+  String aiTranslationsLive(String languages);
+
+  /// Item editor: approved translations no longer match the English.
+  ///
+  /// In en, this message translates to:
+  /// **'The English changed after the Tamil and Arabic were approved, so they are hidden from customers. Write them again to bring them back.'**
+  String get aiTranslationsStale;
+
+  /// Language name (owner's language).
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get aiLanguageEn;
+
+  /// Language name.
+  ///
+  /// In en, this message translates to:
+  /// **'Tamil'**
+  String get aiLanguageTa;
+
+  /// Language name.
+  ///
+  /// In en, this message translates to:
+  /// **'Arabic'**
+  String get aiLanguageAr;
+
+  /// Label of one language's text field.
+  ///
+  /// In en, this message translates to:
+  /// **'Description in {language}'**
+  String aiFieldLabel(String language);
+
+  /// Options dialog title, one dish.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a description with AI'**
+  String get aiOptionsTitle;
+
+  /// Options dialog title, many dishes; also the menu button.
+  ///
+  /// In en, this message translates to:
+  /// **'Write descriptions with AI'**
+  String get aiBulkTitle;
+
+  /// Options dialog section.
+  ///
+  /// In en, this message translates to:
+  /// **'Languages'**
+  String get aiOptionsLanguages;
+
+  /// Validation in the options dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at least one language.'**
+  String get aiOptionsLanguagesRequired;
+
+  /// Options dialog section.
+  ///
+  /// In en, this message translates to:
+  /// **'Style'**
+  String get aiOptionsTone;
+
+  /// Tone option: warm and plain.
+  ///
+  /// In en, this message translates to:
+  /// **'Classic'**
+  String get aiToneClassic;
+
+  /// Tone option: refined.
+  ///
+  /// In en, this message translates to:
+  /// **'Fine dining'**
+  String get aiTonePremium;
+
+  /// Tone option: friendly and light.
+  ///
+  /// In en, this message translates to:
+  /// **'Casual'**
+  String get aiToneCasual;
+
+  /// Options dialog: facts section.
+  ///
+  /// In en, this message translates to:
+  /// **'Help the AI (optional)'**
+  String get aiOptionsFacts;
+
+  /// Options dialog: facts help.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI uses only what you tell it here and on the dish. It never invents ingredients or allergy claims.'**
+  String get aiOptionsFactsHelp;
+
+  /// Options dialog field.
+  ///
+  /// In en, this message translates to:
+  /// **'Main ingredients'**
+  String get aiFieldIngredients;
+
+  /// Options dialog field, for example Chettinad.
+  ///
+  /// In en, this message translates to:
+  /// **'Cuisine'**
+  String get aiFieldCuisine;
+
+  /// Options dialog field.
+  ///
+  /// In en, this message translates to:
+  /// **'Spice level'**
+  String get aiFieldSpice;
+
+  /// Spice level.
+  ///
+  /// In en, this message translates to:
+  /// **'Not spicy'**
+  String get aiSpiceNone;
+
+  /// Spice level.
+  ///
+  /// In en, this message translates to:
+  /// **'Mild'**
+  String get aiSpiceMild;
+
+  /// Spice level.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get aiSpiceMedium;
+
+  /// Spice level.
+  ///
+  /// In en, this message translates to:
+  /// **'Hot'**
+  String get aiSpiceHot;
+
+  /// Spice level not chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get aiSpiceUnset;
+
+  /// Bulk options: section.
+  ///
+  /// In en, this message translates to:
+  /// **'Which dishes'**
+  String get aiBulkScope;
+
+  /// Bulk scope option.
+  ///
+  /// In en, this message translates to:
+  /// **'Dishes without a description'**
+  String get aiBulkMissing;
+
+  /// Bulk scope option.
+  ///
+  /// In en, this message translates to:
+  /// **'All dishes'**
+  String get aiBulkAll;
+
+  /// Bulk scope help for All.
+  ///
+  /// In en, this message translates to:
+  /// **'Every dish gets a new draft to review. Your current descriptions stay until you approve.'**
+  String get aiBulkAllHelp;
+
+  /// Options dialog footer.
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan includes {count} AI descriptions a day. Drafts are never shown to customers until you approve them and publish.'**
+  String aiQuotaNote(int count);
+
+  /// Options dialog: confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Write'**
+  String get aiStart;
+
+  /// Bulk result: nothing to do.
+  ///
+  /// In en, this message translates to:
+  /// **'Every dish already has a description or a draft waiting.'**
+  String get aiBulkNothing;
+
+  /// Bulk result, small menus.
+  ///
+  /// In en, this message translates to:
+  /// **'{succeeded, plural, =1{1 description is ready to review.} other{{succeeded} descriptions are ready to review.}}'**
+  String aiBulkDone(int succeeded);
+
+  /// Bulk result: some failed.
+  ///
+  /// In en, this message translates to:
+  /// **'{failed, plural, =1{1 dish could not be written; try it again from the dish.} other{{failed} dishes could not be written; try them again from the dish.}}'**
+  String aiBulkSomeFailed(int failed);
+
+  /// Bulk result, large menus (Batches API).
+  ///
+  /// In en, this message translates to:
+  /// **'Writing {count} descriptions. This can take a while; you can keep working and come back to review them.'**
+  String aiBulkQueued(int count);
+
+  /// Menu banner while a bulk run is in progress.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing descriptions: {done} of {total}'**
+  String aiBatchRunning(int done, int total);
+
+  /// Menu banner when a batch failed.
+  ///
+  /// In en, this message translates to:
+  /// **'The bulk description run did not finish. Try again.'**
+  String get aiBatchFailed;
+
+  /// Menu banner: drafts waiting.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 AI description to review} other{{count} AI descriptions to review}}'**
+  String aiPendingBanner(int count);
+
+  /// Opens the AI review page.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get aiReview;
+
+  /// Review page title.
+  ///
+  /// In en, this message translates to:
+  /// **'Review AI descriptions'**
+  String get aiReviewTitle;
+
+  /// Review page empty state title.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to review'**
+  String get aiReviewEmptyTitle;
+
+  /// Review page empty state.
+  ///
+  /// In en, this message translates to:
+  /// **'New AI descriptions show up here until you approve or discard them.'**
+  String get aiReviewEmptyMessage;
+
+  /// Review page: approve every draft.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve all'**
+  String get aiApproveAll;
+
+  /// Confirm approving all drafts.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Approve 1 description?} other{Approve {count} descriptions?}}'**
+  String aiApproveAllTitle(int count);
+
+  /// Confirm approving all drafts.
+  ///
+  /// In en, this message translates to:
+  /// **'The English replaces each dish\'s description and the Tamil and Arabic are saved. Customers see them after you publish.'**
+  String get aiApproveAllMessage;
+
+  /// After approve all.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 description approved. Publish to show it to customers.} other{{count} descriptions approved. Publish to show them to customers.}}'**
+  String aiApprovedCount(int count);
+
+  /// Review page: open the dish editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Open dish'**
+  String get aiEditDish;
+
+  /// Review page: the draft's dish no longer exists.
+  ///
+  /// In en, this message translates to:
+  /// **'This dish was deleted.'**
+  String get aiDishGone;
 }
 
 class _AppLocalizationsDelegate

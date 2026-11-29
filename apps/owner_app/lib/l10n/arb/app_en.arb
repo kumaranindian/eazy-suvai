@@ -1355,11 +1355,15 @@
   "@menuAvailabilityLive": {
     "description": "Shown after an availability switch in the item list. Availability goes live without a publish (FR-095, BR-018).",
     "placeholders": {
-      "count": { "type": "int" },
-      "available": { "type": "String" }
+      "count": {
+        "type": "int"
+      },
+      "available": {
+        "type": "String"
+      }
     }
   },
-  "menuFieldAvailableHelp":"Turn off when sold out. Customers see it at once, without publishing.",
+  "menuFieldAvailableHelp": "Turn off when sold out. Customers see it at once, without publishing.",
   "@menuFieldAvailableHelp": {
     "description": "Help for availability (FR-095)."
   },
@@ -3173,5 +3177,290 @@
   "legalPrivacy": "Privacy policy",
   "@legalPrivacy": {
     "description": "Link to the privacy policy page."
+  },
+  "aiPanelTitle": "AI description",
+  "@aiPanelTitle": {
+    "description": "Item editor: heading of the AI description card (M14)."
+  },
+  "aiPanelIntro": "Let AI write this dish's description in English, Tamil and Arabic. Nothing changes on your menu until you approve it and publish.",
+  "@aiPanelIntro": {
+    "description": "Item editor: AI card text before anything was generated."
+  },
+  "aiWriteButton": "Write with AI",
+  "@aiWriteButton": {
+    "description": "Item editor: starts AI description writing."
+  },
+  "aiWriting": "Writing…",
+  "@aiWriting": {
+    "description": "Shown while Claude writes."
+  },
+  "aiDraftReady": "Check the text, edit it if you like, then approve.",
+  "@aiDraftReady": {
+    "description": "Item editor: a draft is waiting for review."
+  },
+  "aiApprove": "Approve",
+  "@aiApprove": {
+    "description": "Approve an AI draft."
+  },
+  "aiRegenerate": "Write again",
+  "@aiRegenerate": {
+    "description": "Ask for a new AI draft."
+  },
+  "aiDiscard": "Discard",
+  "@aiDiscard": {
+    "description": "Throw away an AI draft."
+  },
+  "aiSaveFirst": "Save or cancel your other changes before approving.",
+  "@aiSaveFirst": {
+    "description": "Approve is disabled while the item form has unsaved edits."
+  },
+  "aiApproved": "Description approved. Publish to show it to customers.",
+  "@aiApproved": {
+    "description": "Snack bar after approving."
+  },
+  "aiDiscarded": "Draft discarded.",
+  "@aiDiscarded": {
+    "description": "Snack bar after discarding."
+  },
+  "aiTranslationsLive": "Approved translations: {languages}",
+  "@aiTranslationsLive": {
+    "description": "Item editor: which translations are approved.",
+    "placeholders": {
+      "languages": {
+        "type": "String"
+      }
+    }
+  },
+  "aiTranslationsStale": "The English changed after the Tamil and Arabic were approved, so they are hidden from customers. Write them again to bring them back.",
+  "@aiTranslationsStale": {
+    "description": "Item editor: approved translations no longer match the English."
+  },
+  "aiLanguageEn": "English",
+  "@aiLanguageEn": {
+    "description": "Language name (owner's language)."
+  },
+  "aiLanguageTa": "Tamil",
+  "@aiLanguageTa": {
+    "description": "Language name."
+  },
+  "aiLanguageAr": "Arabic",
+  "@aiLanguageAr": {
+    "description": "Language name."
+  },
+  "aiFieldLabel": "Description in {language}",
+  "@aiFieldLabel": {
+    "description": "Label of one language's text field.",
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "aiOptionsTitle": "Write a description with AI",
+  "@aiOptionsTitle": {
+    "description": "Options dialog title, one dish."
+  },
+  "aiBulkTitle": "Write descriptions with AI",
+  "@aiBulkTitle": {
+    "description": "Options dialog title, many dishes; also the menu button."
+  },
+  "aiOptionsLanguages": "Languages",
+  "@aiOptionsLanguages": {
+    "description": "Options dialog section."
+  },
+  "aiOptionsLanguagesRequired": "Choose at least one language.",
+  "@aiOptionsLanguagesRequired": {
+    "description": "Validation in the options dialog."
+  },
+  "aiOptionsTone": "Style",
+  "@aiOptionsTone": {
+    "description": "Options dialog section."
+  },
+  "aiToneClassic": "Classic",
+  "@aiToneClassic": {
+    "description": "Tone option: warm and plain."
+  },
+  "aiTonePremium": "Fine dining",
+  "@aiTonePremium": {
+    "description": "Tone option: refined."
+  },
+  "aiToneCasual": "Casual",
+  "@aiToneCasual": {
+    "description": "Tone option: friendly and light."
+  },
+  "aiOptionsFacts": "Help the AI (optional)",
+  "@aiOptionsFacts": {
+    "description": "Options dialog: facts section."
+  },
+  "aiOptionsFactsHelp": "The AI uses only what you tell it here and on the dish. It never invents ingredients or allergy claims.",
+  "@aiOptionsFactsHelp": {
+    "description": "Options dialog: facts help."
+  },
+  "aiFieldIngredients": "Main ingredients",
+  "@aiFieldIngredients": {
+    "description": "Options dialog field."
+  },
+  "aiFieldCuisine": "Cuisine",
+  "@aiFieldCuisine": {
+    "description": "Options dialog field, for example Chettinad."
+  },
+  "aiFieldSpice": "Spice level",
+  "@aiFieldSpice": {
+    "description": "Options dialog field."
+  },
+  "aiSpiceNone": "Not spicy",
+  "@aiSpiceNone": {
+    "description": "Spice level."
+  },
+  "aiSpiceMild": "Mild",
+  "@aiSpiceMild": {
+    "description": "Spice level."
+  },
+  "aiSpiceMedium": "Medium",
+  "@aiSpiceMedium": {
+    "description": "Spice level."
+  },
+  "aiSpiceHot": "Hot",
+  "@aiSpiceHot": {
+    "description": "Spice level."
+  },
+  "aiSpiceUnset": "Not set",
+  "@aiSpiceUnset": {
+    "description": "Spice level not chosen."
+  },
+  "aiBulkScope": "Which dishes",
+  "@aiBulkScope": {
+    "description": "Bulk options: section."
+  },
+  "aiBulkMissing": "Dishes without a description",
+  "@aiBulkMissing": {
+    "description": "Bulk scope option."
+  },
+  "aiBulkAll": "All dishes",
+  "@aiBulkAll": {
+    "description": "Bulk scope option."
+  },
+  "aiBulkAllHelp": "Every dish gets a new draft to review. Your current descriptions stay until you approve.",
+  "@aiBulkAllHelp": {
+    "description": "Bulk scope help for All."
+  },
+  "aiQuotaNote": "Your plan includes {count} AI descriptions a day. Drafts are never shown to customers until you approve them and publish.",
+  "@aiQuotaNote": {
+    "description": "Options dialog footer.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiStart": "Write",
+  "@aiStart": {
+    "description": "Options dialog: confirm."
+  },
+  "aiBulkNothing": "Every dish already has a description or a draft waiting.",
+  "@aiBulkNothing": {
+    "description": "Bulk result: nothing to do."
+  },
+  "aiBulkDone": "{succeeded, plural, =1{1 description is ready to review.} other{{succeeded} descriptions are ready to review.}}",
+  "@aiBulkDone": {
+    "description": "Bulk result, small menus.",
+    "placeholders": {
+      "succeeded": {
+        "type": "int"
+      }
+    }
+  },
+  "aiBulkSomeFailed": "{failed, plural, =1{1 dish could not be written; try it again from the dish.} other{{failed} dishes could not be written; try them again from the dish.}}",
+  "@aiBulkSomeFailed": {
+    "description": "Bulk result: some failed.",
+    "placeholders": {
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "aiBulkQueued": "Writing {count} descriptions. This can take a while; you can keep working and come back to review them.",
+  "@aiBulkQueued": {
+    "description": "Bulk result, large menus (Batches API).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiBatchRunning": "Writing descriptions: {done} of {total}",
+  "@aiBatchRunning": {
+    "description": "Menu banner while a bulk run is in progress.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "aiBatchFailed": "The bulk description run did not finish. Try again.",
+  "@aiBatchFailed": {
+    "description": "Menu banner when a batch failed."
+  },
+  "aiPendingBanner": "{count, plural, =1{1 AI description to review} other{{count} AI descriptions to review}}",
+  "@aiPendingBanner": {
+    "description": "Menu banner: drafts waiting.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiReview": "Review",
+  "@aiReview": {
+    "description": "Opens the AI review page."
+  },
+  "aiReviewTitle": "Review AI descriptions",
+  "@aiReviewTitle": {
+    "description": "Review page title."
+  },
+  "aiReviewEmptyTitle": "Nothing to review",
+  "@aiReviewEmptyTitle": {
+    "description": "Review page empty state title."
+  },
+  "aiReviewEmptyMessage": "New AI descriptions show up here until you approve or discard them.",
+  "@aiReviewEmptyMessage": {
+    "description": "Review page empty state."
+  },
+  "aiApproveAll": "Approve all",
+  "@aiApproveAll": {
+    "description": "Review page: approve every draft."
+  },
+  "aiApproveAllTitle": "{count, plural, =1{Approve 1 description?} other{Approve {count} descriptions?}}",
+  "@aiApproveAllTitle": {
+    "description": "Confirm approving all drafts.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiApproveAllMessage": "The English replaces each dish's description and the Tamil and Arabic are saved. Customers see them after you publish.",
+  "@aiApproveAllMessage": {
+    "description": "Confirm approving all drafts."
+  },
+  "aiApprovedCount": "{count, plural, =1{1 description approved. Publish to show it to customers.} other{{count} descriptions approved. Publish to show them to customers.}}",
+  "@aiApprovedCount": {
+    "description": "After approve all.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiEditDish": "Open dish",
+  "@aiEditDish": {
+    "description": "Review page: open the dish editor."
+  },
+  "aiDishGone": "This dish was deleted.",
+  "@aiDishGone": {
+    "description": "Review page: the draft's dish no longer exists."
   }
 }

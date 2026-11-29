@@ -13,6 +13,7 @@ import '../features/auth/presentation/verify_email_page.dart';
 import '../features/home/presentation/dashboard_page.dart';
 import '../features/plan/presentation/hidden_content_page.dart';
 import '../features/plan/presentation/plan_page.dart';
+import '../features/ai/presentation/ai_review_page.dart';
 import '../features/menu/application/menu_state.dart';
 import '../features/menu/presentation/menu_page.dart';
 import '../features/menu/presentation/recently_deleted_page.dart';
@@ -58,6 +59,8 @@ abstract final class Routes {
 
   // M04: menu management.
   static const menuDeleted = '/menu/deleted';
+  // M14: AI descriptions waiting for review.
+  static const menuAiReview = '/menu/ai-review';
   static String menuCategory(String id) => '/menu/category/$id';
   static String menuItem(String id) => '/menu/item/$id';
   static String menuNewItem([String? categoryId]) => categoryId == null
@@ -172,6 +175,10 @@ GoRouter appRouter(Ref ref) {
                   GoRoute(
                     path: 'deleted',
                     builder: (context, state) => const RecentlyDeletedPage(),
+                  ),
+                  GoRoute(
+                    path: 'ai-review',
+                    builder: (context, state) => const AiReviewPage(),
                   ),
                   // The item editor covers the navigation bar on phones.
                   GoRoute(
