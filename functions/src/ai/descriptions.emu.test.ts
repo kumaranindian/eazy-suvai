@@ -212,6 +212,7 @@ describe("reviewDishDescription", () => {
     expect(await doc(`restaurants/${RID}/translations/i1`)).toMatchObject({
       description: { ta: GOOD.ta, ar: GOOD.ar },
       forDescription: translationKey(GOOD.en),
+      forText: GOOD.en,
       source: "ai",
       updatedBy: "u1",
     });

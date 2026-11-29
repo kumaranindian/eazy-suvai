@@ -673,6 +673,8 @@ export async function reviewDishDescription(db: Firestore, auth: CallerAuth | un
       tx.set(translationRef, {
         description: { ...kept, ...translated },
         forDescription: key,
+        // The English itself, so the owner app can show "out of date".
+        forText: english ?? "",
         source: edited ? "owner" : "ai",
         updatedAt: Timestamp.fromDate(now),
         updatedBy: caller.uid,
