@@ -19,6 +19,11 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import type {
+  BatchCreateParams,
+  BetaMessageBatch,
+  BetaMessageBatchIndividualResponse,
+} from "@anthropic-ai/sdk/resources/beta/messages/batches";
+import type {
   BetaMessage,
   BetaMessageParam,
   BetaTextBlockParam,
@@ -43,15 +48,28 @@ export interface MessagesApi {
   create(params: MessageCreateParamsNonStreaming, options?: { timeout?: number; maxRetries?: number }): Promise<BetaMessage>;
 }
 
-let sharedApi: MessagesApi | undefined;
+/** The Message Batches part of the SDK (Feature 1 bulk runs over 20 dishes). */
+export interface BatchesApi {
+  create(params: BatchCreateParams, options?: { timeout?: number; maxRetries?: number }): Promise<BetaMessageBatch>;
+  retrieve(id: string, params?: undefined, options?: { timeout?: number; maxRetries?: number }): Promise<BetaMessageBatch>;
+  results(id: string, params?: undefined, options?: { timeout?: number; maxRetries?: number }): Promise<AsyncIterable<BetaMessageBatchIndividualResponse>>;
+}
+
+let sharedClient: Anthropic | undefined;
 
 /** The SDK client, created on first use inside a function that binds the secret. */
+function client(): Anthropic {
+  if (!sharedClient) sharedClient = new Anthropic({ apiKey: anthropicApiKey.value(), maxRetries: 0 });
+  return sharedClient;
+}
+
 function defaultApi(): MessagesApi {
-  if (!sharedApi) {
-    const client = new Anthropic({ apiKey: anthropicApiKey.value(), maxRetries: 0 });
-    sharedApi = client.beta.messages as unknown as MessagesApi;
-  }
-  return sharedApi;
+  return client().beta.messages as unknown as MessagesApi;
+}
+
+/** The SDK batches API (real key); tests pass a fake instead. */
+export function defaultBatchesApi(): BatchesApi {
+  return client().beta.messages.batches as unknown as BatchesApi;
 }
 
 export interface StructuredRequest<S extends z.ZodType> {
@@ -176,6 +194,51 @@ export function validateOutput<S extends z.ZodType>(schema: S, text: string | un
   return { ok: true, data: result.data };
 }
 
+/** Outcome of reading one response against a schema. */
+export type OutputCheck<T> =
+  | { ok: true; data: T }
+  | { ok: false; reason: "refusal" | "max-tokens" | "no-text" | "invalid-json" | "schema" };
+
+/**
+ * Reads a response: a refusal, a cut-off answer or output that fails the
+ * schema is not usable. Shared by direct calls and batch results.
+ */
+export function checkMessage<S extends z.ZodType>(schema: S, message: BetaMessage): OutputCheck<z.infer<S>> {
+  if (message.stop_reason === "refusal") return { ok: false, reason: "refusal" };
+  if (message.stop_reason === "max_tokens") return { ok: false, reason: "max-tokens" };
+  return validateOutput(schema, textOf(message)) as OutputCheck<z.infer<S>>;
+}
+
+/** Token usage of a response. */
+export function usageOfMessage(message: BetaMessage): TokenUsage {
+  return usageOf(message);
+}
+
+/**
+ * Runs one non-message API call (batch create or retrieve) with the same
+ * retry policy as {@link callStructured}.
+ *
+ * @throws `ai-unavailable` when still busy after the retries, `ai-failed` for other errors.
+ */
+export async function withRetries<T>(feature: AiFeature, fn: () => Promise<T>, deps: Pick<ClaudeDeps, "sleep" | "random"> = {}): Promise<T> {
+  const sleep = deps.sleep ?? defaultSleep;
+  const random = deps.random ?? Math.random;
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await fn();
+    } catch (error) {
+      const after = retryAfterMs(error);
+      const retry = isRetryable(error) && attempt < RETRY.maxAttempts && (after === undefined || after <= RETRY.maxRetryAfterMs);
+      logger.warn("ai.request.failed", { feature, attempt, failure: failureClass(error), retry });
+      if (!retry) {
+        if (isRetryable(error)) throw appError("ai-unavailable", "The AI service is busy. Try again.", { feature });
+        throw appError("ai-failed", "The AI request was rejected.", { feature, reason: failureClass(error) });
+      }
+      await sleep(backoffMs(attempt, random, after));
+    }
+  }
+}
+
 /** Builds the request body; exported for the Batches path and tests. */
 export function buildParams<S extends z.ZodType>(req: StructuredRequest<S>, env: NodeJS.ProcessEnv = process.env, options: { batch?: boolean } = {}): MessageCreateParamsNonStreaming {
   const model = modelFor(req.tier, env);
@@ -251,13 +314,11 @@ export async function callStructured<S extends z.ZodType>(req: StructuredRequest
     usage = addUsage(usage, u);
     const latencyMs = now() - started;
 
-    if (message.stop_reason === "refusal") {
+    const result = checkMessage(req.schema, message);
+    if (!result.ok && result.reason === "refusal") {
       await record({ ...base, ...u, model: message.model, latencyMs, ok: false, errorCode: "refusal" });
       throw appError("ai-failed", "The AI declined this request.", { feature: req.feature, reason: "refusal" });
     }
-    const result = message.stop_reason === "max_tokens"
-      ? ({ ok: false, reason: "max-tokens" } as const)
-      : validateOutput(req.schema, textOf(message));
     if (result.ok) {
       await record({ ...base, ...u, model: message.model, latencyMs, ok: true });
       return { data: result.data, model: message.model, usage, latencyMs, requests };
@@ -270,5 +331,5 @@ export async function callStructured<S extends z.ZodType>(req: StructuredRequest
 
 /** Resets the cached SDK client (tests). */
 export function resetClaudeClientForTests(): void {
-  sharedApi = undefined;
+  sharedClient = undefined;
 }

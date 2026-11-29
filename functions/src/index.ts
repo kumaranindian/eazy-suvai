@@ -66,3 +66,9 @@ export {
   upsertTheme,
 } from "./admin";
 export { adminListAuditLogs, exportMenu, purgeDaily, requestAccountDeletion } from "./lifecycle";
+export {
+  generateDescriptionsForMenu,
+  generateDishDescriptions,
+  pollAiBatches,
+  reviewDishDescription,
+} from "./ai";

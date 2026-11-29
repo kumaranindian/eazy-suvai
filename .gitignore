@@ -25,6 +25,8 @@ emulator-data/
 service-account*.json
 *-adminsdk-*.json
 secrets/
+# Functions emulator secret overrides (functions/scripts/write-emulator-secrets.mjs).
+.secret.local
 .env
 .env.*
 !.env.example
