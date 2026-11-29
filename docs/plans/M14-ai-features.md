@@ -102,9 +102,9 @@ Day keys use the restaurant's time zone (`dayKeyIn`, as analytics does).
 
 ### 5. Tests and evals
 
-- [ ] Unit tests for every function (mocked client): happy path, validation retry, 429 retry, quota, flag off, unauthorised, invalid input
-- [ ] Rules tests for every new path
-- [ ] `functions/test/evals/` and `npm run eval`
+- [x] Unit and emulator tests for every function (mocked client): happy path, validation retry, 429 retry, quota, flag off, unauthorised, invalid input
+- [x] Rules tests for every new path: `aiDescriptions`, `translations`, `aiBatches`, `aiUsageDaily`, `aiUsage`, `aiRateLimits`, `menuImports`, Storage `menu-imports/` (`firestore-tests/test/ai.test.js`, `menu-import.test.js`)
+- [x] `functions/test/evals/` and `npm run eval`: 15 dishes, 10 chat questions, 5 generated menu pages (plus any real photos in `test/evals/menu-photos/`), code-only graders (unit-tested in `npm test`), hard checks for invented facts, health claims, prices and ungrounded dishes; report and cost in `test/evals/results/`. Skipped without `ANTHROPIC_API_KEY`; `EVAL_TRIALS`, `EVAL_ONLY`, `AI_MODEL_*` to compare. Estimated cost per run at list prices: about $0.20 (descriptions ~$0.07, chat under $0.01, import ~$0.12)
 
 ### 6. Docs and admin
 
@@ -141,6 +141,7 @@ Day keys use the restaurant's time zone (`dayKeyIn`, as analytics does).
 ## Change log
 
 - 2026-11-28: Plan written; scope decisions agreed (above).
+- 2026-11-29: Tests and evals done: extra refusal and retry cases (AI emulator 44), eval suites and graders (functions unit 449). Evals not yet run against the API (needs a key).
 - 2026-11-29: Feature 2 done: `menuAssistant`, chat on the public menu. Tests: functions unit 438, emulator 173 of 174 (only the open render-menu item fails).
 - 2026-11-29: Feature 3 done: menu import backend, rules, purge, owner app import and review. Tests: functions unit 423, AI and lifecycle emulator 42, rules 173, owner app 257.
 - 2026-11-29: Feature 1 done: descriptions backend (sync up to 20 dishes, Message Batches above), public menu in Tamil and Arabic, owner app review UI. Tests: functions unit 407, AI emulator 24, rules 169, owner app 252, core 238, admin app 54.
