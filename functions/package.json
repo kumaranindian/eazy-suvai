@@ -9,14 +9,15 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "build:watch": "tsc -p tsconfig.build.json --watch",
-    "lint": "eslint . && tsc --noEmit -p tsconfig.json",
+    "lint": "eslint . && tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.eval.json",
     "test": "jest",
     "serve": "npm run build && node scripts/write-emulator-secrets.mjs && firebase emulators:start --only functions",
     "deploy": "firebase deploy --only functions",
     "logs": "firebase functions:log",
     "test:emulators": "npm run build && node scripts/write-robots.mjs demo-eazysuvai && node scripts/write-emulator-secrets.mjs && firebase emulators:exec --project demo-eazysuvai --only auth,firestore,functions,storage,hosting:menu --config ../firebase.json \"jest -c jest.emulator.config.js && node scripts/check-storage-urls.mjs\"",
     "test:lighthouse": "npm run build && node scripts/write-robots.mjs demo-eazysuvai && node scripts/write-emulator-secrets.mjs && firebase emulators:exec --project demo-eazysuvai --only firestore,functions,storage,hosting:menu --config ../firebase.json \"node scripts/lighthouse-budget.mjs\"",
-    "test:load": "npm run build && node scripts/write-emulator-secrets.mjs && firebase emulators:exec --project demo-eazysuvai --only firestore,functions,hosting:menu --config ../firebase.json \"node scripts/load-test.mjs render && node scripts/load-test.mjs hosting\""
+    "test:load": "npm run build && node scripts/write-emulator-secrets.mjs && firebase emulators:exec --project demo-eazysuvai --only firestore,functions,hosting:menu --config ../firebase.json \"node scripts/load-test.mjs render && node scripts/load-test.mjs hosting\"",
+    "eval": "jest -c jest.eval.config.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.14.0",
