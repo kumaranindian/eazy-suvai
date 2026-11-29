@@ -24,6 +24,7 @@ import { FieldValue, Timestamp, type Firestore, type Query } from "firebase-admi
 
 import { writeAudit } from "../lib/audit";
 import { RESTORE_DAYS } from "../menu/schemas";
+import { purgeMenuImports } from "../ai/menuImport";
 
 type Data = Record<string, unknown>;
 const DAY = 86_400_000;
@@ -50,6 +51,8 @@ export interface PurgeReport {
   slugsReleased: number;
   paymentsPurged: number;
   orphanFolders: number;
+  /** M14: menu imports older than 30 days, with their files. */
+  menuImports: number;
 }
 
 const addMonths = (d: Date, m: number) => {
@@ -297,6 +300,7 @@ export async function runPurgeDaily(db: Firestore, now: Date, deps: PurgeDeps = 
     slugsReleased: await releaseSlugs(db, now),
     paymentsPurged: await purgeArchivedPayments(db, now),
     orphanFolders: await purgeOrphanImages(db, now, deps),
+    menuImports: deps.deletePrefix ? await purgeMenuImports(db, now, deps.deletePrefix) : 0,
   };
   if (Object.values(report).some((v) => v > 0)) {
     await writeAudit({ actorUid: "system", actorRole: "system", action: "platform.purge", target: "purgeDaily", details: { ...report } }, { db: db as never });

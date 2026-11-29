@@ -67,8 +67,13 @@ export {
 } from "./admin";
 export { adminListAuditLogs, exportMenu, purgeDaily, requestAccountDeletion } from "./lifecycle";
 export {
+  commitMenuImport,
+  discardMenuImport,
   generateDescriptionsForMenu,
   generateDishDescriptions,
+  onMenuImportQueued,
   pollAiBatches,
+  processMenuImport,
   reviewDishDescription,
+  startMenuImport,
 } from "./ai";

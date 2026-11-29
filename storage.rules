@@ -72,6 +72,27 @@ service firebase.storage {
       allow update, delete: if false;
     }
 
+    // ---- M14: menu import (Feature 3) ---------------------------------------
+    //
+    // Photos (JPG, PNG, WebP) or a PDF of a printed menu, at most 10 MB each,
+    // uploaded by the owner while the import document (created by
+    // startMenuImport) is still `uploading`. processMenuImport checks the files
+    // again and reads them by content, not by name. The owner and admins view
+    // them next to the review; only Functions delete them (discard, or the
+    // 30-day purge).
+    match /restaurants/{rid}/menu-imports/{importId}/{fileName} {
+      allow get: if isOwner(rid) || isAdmin();
+      allow list: if false;
+      allow create: if resource == null
+        && isOwner(rid)
+        && importId.matches('[A-Za-z0-9_-]{1,128}')
+        && fileName.matches('[A-Za-z0-9_-]{1,64}[.](jpg|jpeg|png|webp|pdf)')
+        && request.resource.size <= 10 * 1024 * 1024
+        && request.resource.contentType in ['image/jpeg', 'image/png', 'image/webp', 'application/pdf']
+        && firestore.get(/databases/(default)/documents/restaurants/$(rid)/menuImports/$(importId)).data.status == 'uploading';
+      allow update, delete: if false;
+    }
+
     // ---- Default: deny ------------------------------------------------------
     match /{allPaths=**} {
       allow read, write: if false;
