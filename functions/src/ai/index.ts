@@ -19,6 +19,7 @@ import { menuBaseUrl } from "../public/serve";
 import { handleAssistRequest } from "./assistant";
 import { anthropicApiKey } from "./claudeClient";
 import { aiEnforceAppCheck } from "./config";
+import * as aiAdmin from "./admin";
 import * as descriptions from "./descriptions";
 import * as menuImport from "./menuImport";
 
@@ -148,3 +149,15 @@ export const menuAssistant = onRequest(
     res.status(out.status).set(out.headers).send(out.body);
   },
 );
+
+/** Callable (admin): per-restaurant AI overrides, with a reason, audited. */
+export const setAiOverrides = onCall({ enforceAppCheck: aiEnforceAppCheck() }, async (request) =>
+  aiAdmin.setAiOverrides(getFirestore(), request.auth, request.data));
+
+/** Callable (admin): one restaurant's AI settings and 30 days of usage. */
+export const adminGetRestaurantAi = onCall({ enforceAppCheck: aiEnforceAppCheck() }, async (request) =>
+  aiAdmin.adminGetRestaurantAi(getFirestore(), request.auth, request.data));
+
+/** Callable (admin): platform AI usage and estimated cost. */
+export const adminAiUsage = onCall({ enforceAppCheck: aiEnforceAppCheck(), memory: "512MiB", timeoutSeconds: 120 }, async (request) =>
+  aiAdmin.adminAiUsage(getFirestore(), request.auth, request.data));

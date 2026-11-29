@@ -67,6 +67,8 @@ export {
 } from "./admin";
 export { adminListAuditLogs, exportMenu, purgeDaily, requestAccountDeletion } from "./lifecycle";
 export {
+  adminAiUsage,
+  adminGetRestaurantAi,
   commitMenuImport,
   discardMenuImport,
   generateDescriptionsForMenu,
@@ -76,5 +78,6 @@ export {
   pollAiBatches,
   processMenuImport,
   reviewDishDescription,
+  setAiOverrides,
   startMenuImport,
 } from "./ai";
