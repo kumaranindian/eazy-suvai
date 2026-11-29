@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../router/app_router.dart';
+import '../../ai/data/ai_repository.dart';
 import '../../restaurant/data/restaurant_repository.dart';
 import '../data/plan_repository.dart';
 import 'subscription_banner.dart';
@@ -15,6 +16,8 @@ abstract final class PlanKeys {
   static const current = ValueKey('plan.current');
   static const usageItems = ValueKey('plan.usage.items');
   static const usageCategories = ValueKey('plan.usage.categories');
+  static ValueKey<String> aiUsage(AiFeature f) =>
+      ValueKey('plan.usage.ai.${f.name}');
   static const compare = ValueKey('plan.compare');
   static const pending = ValueKey('plan.pending');
   static const manageHidden = ValueKey('plan.manageHidden');
@@ -176,6 +179,21 @@ class _CurrentPlan extends ConsumerWidget {
       ),
     };
     String max(int? m) => isUnlimited(m) ? l10n.planUnlimited : '$m';
+    final today = ref.watch(aiTodayCountsProvider).value ?? const {};
+    final aiRows = <(Key, String, int, int)>[
+      for (final (feature, label) in [
+        (AiFeature.descriptions, l10n.planAiUsageDescriptions),
+        (AiFeature.menuImport, l10n.planAiUsageImports),
+        (AiFeature.chat, l10n.planAiUsageChat),
+      ])
+        if (AiAccess.of(r, feature) case final a when a.enabled)
+          (
+            PlanKeys.aiUsage(feature),
+            label(today[feature] ?? 0, a.dailyLimit),
+            today[feature] ?? 0,
+            a.dailyLimit,
+          ),
+    ];
     double ratio(int count, int? m) =>
         isUnlimited(m) || m == 0 ? 0 : (count / m!).clamp(0, 1).toDouble();
     Widget usage(Key key, String label, int count, int? m) {
@@ -238,6 +256,13 @@ class _CurrentPlan extends ConsumerWidget {
               r.categoryCount,
               f.maxCategories,
             ),
+            // M14: what the AI features allow today (plan or admin
+            // override) and how much is used, in the restaurant's day.
+            if (aiRows.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              Text(l10n.planAiToday, style: theme.textTheme.titleSmall),
+              for (final row in aiRows) usage(row.$1, row.$2, row.$3, row.$4),
+            ],
             const SizedBox(height: 12),
             Wrap(
               spacing: 8,
@@ -379,6 +404,21 @@ class _PlanCard extends StatelessWidget {
             ? l10n.planFeatureNoBranding
             : l10n.planFeatureBranding,
       ),
+      // M14: AI features in the plan.
+      if (f.aiDescriptions)
+        (
+          Icons.auto_awesome_outlined,
+          l10n.planFeatureAiDescriptions(f.aiDailyDescriptions),
+        ),
+      if (f.aiMenuImport)
+        (
+          Icons.document_scanner_outlined,
+          l10n.planFeatureAiImport(f.aiDailyImports),
+        ),
+      if (f.aiChat)
+        (Icons.chat_outlined, l10n.planFeatureAiChat(f.aiDailyChat)),
+      if (!f.aiDescriptions && !f.aiMenuImport && !f.aiChat)
+        (Icons.auto_awesome_outlined, l10n.planFeatureNoAi),
     ];
     final prices = plan.prices[currency] ?? const {};
     String? price(String period) {

@@ -3659,5 +3659,76 @@
         "type": "String"
       }
     }
+  },
+  "planFeatureAiDescriptions": "AI dish descriptions in English, Tamil and Arabic ({count} a day)",
+  "@planFeatureAiDescriptions": {
+    "description": "Plan card row (M14).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "planFeatureAiImport": "AI menu import from photos or PDF ({count} a day)",
+  "@planFeatureAiImport": {
+    "description": "Plan card row (M14).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "planFeatureAiChat": "\"Help me choose\" AI chat for customers ({count} messages a day)",
+  "@planFeatureAiChat": {
+    "description": "Plan card row (M14).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "planFeatureNoAi": "No AI features",
+  "@planFeatureNoAi": {
+    "description": "Plan card row for plans without AI (M14)."
+  },
+  "planAiToday": "AI use today",
+  "@planAiToday": {
+    "description": "Current plan card: heading of today's AI use (M14)."
+  },
+  "planAiUsageDescriptions": "Descriptions: {count} of {max}",
+  "@planAiUsageDescriptions": {
+    "description": "Current plan card: AI descriptions used today.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "planAiUsageImports": "Menu imports: {count} of {max}",
+  "@planAiUsageImports": {
+    "description": "Current plan card: AI imports used today.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "planAiUsageChat": "Chat messages: {count} of {max}",
+  "@planAiUsageChat": {
+    "description": "Current plan card: chat messages used today.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
   }
 }
