@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../l10n/generated/app_localizations.dart';
+import '../../ai/presentation/ai_review_page.dart';
 import '../../../router/app_router.dart';
 import '../../restaurant/data/restaurant_repository.dart';
 import '../application/menu_state.dart';
@@ -87,6 +88,8 @@ class CategoryListPane extends ConsumerWidget {
             ],
           ),
         ),
+        // M14: AI description runs and drafts waiting for review.
+        const AiMenuStrip(),
         Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 8),
           child: FilledButton.tonalIcon(

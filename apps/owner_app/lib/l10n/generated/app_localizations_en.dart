@@ -2339,4 +2339,240 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legalPrivacy => 'Privacy policy';
+
+  @override
+  String get aiPanelTitle => 'AI description';
+
+  @override
+  String get aiPanelIntro =>
+      'Let AI write this dish\'s description in English, Tamil and Arabic. Nothing changes on your menu until you approve it and publish.';
+
+  @override
+  String get aiWriteButton => 'Write with AI';
+
+  @override
+  String get aiWriting => 'Writing…';
+
+  @override
+  String get aiDraftReady =>
+      'Check the text, edit it if you like, then approve.';
+
+  @override
+  String get aiApprove => 'Approve';
+
+  @override
+  String get aiRegenerate => 'Write again';
+
+  @override
+  String get aiDiscard => 'Discard';
+
+  @override
+  String get aiSaveFirst =>
+      'Save or cancel your other changes before approving.';
+
+  @override
+  String get aiApproved =>
+      'Description approved. Publish to show it to customers.';
+
+  @override
+  String get aiDiscarded => 'Draft discarded.';
+
+  @override
+  String aiTranslationsLive(String languages) {
+    return 'Approved translations: $languages';
+  }
+
+  @override
+  String get aiTranslationsStale =>
+      'The English changed after the Tamil and Arabic were approved, so they are hidden from customers. Write them again to bring them back.';
+
+  @override
+  String get aiLanguageEn => 'English';
+
+  @override
+  String get aiLanguageTa => 'Tamil';
+
+  @override
+  String get aiLanguageAr => 'Arabic';
+
+  @override
+  String aiFieldLabel(String language) {
+    return 'Description in $language';
+  }
+
+  @override
+  String get aiOptionsTitle => 'Write a description with AI';
+
+  @override
+  String get aiBulkTitle => 'Write descriptions with AI';
+
+  @override
+  String get aiOptionsLanguages => 'Languages';
+
+  @override
+  String get aiOptionsLanguagesRequired => 'Choose at least one language.';
+
+  @override
+  String get aiOptionsTone => 'Style';
+
+  @override
+  String get aiToneClassic => 'Classic';
+
+  @override
+  String get aiTonePremium => 'Fine dining';
+
+  @override
+  String get aiToneCasual => 'Casual';
+
+  @override
+  String get aiOptionsFacts => 'Help the AI (optional)';
+
+  @override
+  String get aiOptionsFactsHelp =>
+      'The AI uses only what you tell it here and on the dish. It never invents ingredients or allergy claims.';
+
+  @override
+  String get aiFieldIngredients => 'Main ingredients';
+
+  @override
+  String get aiFieldCuisine => 'Cuisine';
+
+  @override
+  String get aiFieldSpice => 'Spice level';
+
+  @override
+  String get aiSpiceNone => 'Not spicy';
+
+  @override
+  String get aiSpiceMild => 'Mild';
+
+  @override
+  String get aiSpiceMedium => 'Medium';
+
+  @override
+  String get aiSpiceHot => 'Hot';
+
+  @override
+  String get aiSpiceUnset => 'Not set';
+
+  @override
+  String get aiBulkScope => 'Which dishes';
+
+  @override
+  String get aiBulkMissing => 'Dishes without a description';
+
+  @override
+  String get aiBulkAll => 'All dishes';
+
+  @override
+  String get aiBulkAllHelp =>
+      'Every dish gets a new draft to review. Your current descriptions stay until you approve.';
+
+  @override
+  String aiQuotaNote(int count) {
+    return 'Your plan includes $count AI descriptions a day. Drafts are never shown to customers until you approve them and publish.';
+  }
+
+  @override
+  String get aiStart => 'Write';
+
+  @override
+  String get aiBulkNothing =>
+      'Every dish already has a description or a draft waiting.';
+
+  @override
+  String aiBulkDone(int succeeded) {
+    String _temp0 = intl.Intl.pluralLogic(
+      succeeded,
+      locale: localeName,
+      other: '$succeeded descriptions are ready to review.',
+      one: '1 description is ready to review.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String aiBulkSomeFailed(int failed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      failed,
+      locale: localeName,
+      other:
+          '$failed dishes could not be written; try them again from the dish.',
+      one: '1 dish could not be written; try it again from the dish.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String aiBulkQueued(int count) {
+    return 'Writing $count descriptions. This can take a while; you can keep working and come back to review them.';
+  }
+
+  @override
+  String aiBatchRunning(int done, int total) {
+    return 'Writing descriptions: $done of $total';
+  }
+
+  @override
+  String get aiBatchFailed =>
+      'The bulk description run did not finish. Try again.';
+
+  @override
+  String aiPendingBanner(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count AI descriptions to review',
+      one: '1 AI description to review',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aiReview => 'Review';
+
+  @override
+  String get aiReviewTitle => 'Review AI descriptions';
+
+  @override
+  String get aiReviewEmptyTitle => 'Nothing to review';
+
+  @override
+  String get aiReviewEmptyMessage =>
+      'New AI descriptions show up here until you approve or discard them.';
+
+  @override
+  String get aiApproveAll => 'Approve all';
+
+  @override
+  String aiApproveAllTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Approve $count descriptions?',
+      one: 'Approve 1 description?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aiApproveAllMessage =>
+      'The English replaces each dish\'s description and the Tamil and Arabic are saved. Customers see them after you publish.';
+
+  @override
+  String aiApprovedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count descriptions approved. Publish to show them to customers.',
+      one: '1 description approved. Publish to show it to customers.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aiEditDish => 'Open dish';
+
+  @override
+  String get aiDishGone => 'This dish was deleted.';
 }

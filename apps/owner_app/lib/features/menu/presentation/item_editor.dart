@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/generated/app_localizations.dart';
+import '../../ai/presentation/ai_description_panel.dart';
 import '../../restaurant/data/restaurant_repository.dart';
 import '../application/menu_state.dart';
 import '../data/menu_repository.dart';
@@ -247,6 +248,24 @@ class _ItemEditorState extends ConsumerState<ItemEditor> {
     }
   }
 
+  /// The owner approved an AI description: the server already changed
+  /// `description`, so the form takes it as its new saved value.
+  void _approvedDescription(String? english) {
+    if (english == null || !mounted) return;
+    final i = _initial;
+    _initial = _ItemForm(
+      name: i.name,
+      description: english,
+      categoryId: i.categoryId,
+      priceMinor: i.priceMinor,
+      dietaryLabelId: i.dietaryLabelId,
+      tagIds: i.tagIds,
+      available: i.available,
+      featured: i.featured,
+    );
+    _description.text = english;
+  }
+
   Future<void> _delete(MenuItem item) async {
     final l10n = AppLocalizations.of(context);
     final rid = ref.read(currentRestaurantIdProvider);
@@ -453,6 +472,13 @@ class _ItemEditorState extends ConsumerState<ItemEditor> {
           labelText: l10n.menuFieldDescriptionOptional,
         ),
       ),
+      // M14: AI description in English, Tamil and Arabic.
+      if (item != null)
+        AiDescriptionPanel(
+          item: item,
+          formDirty: _dirty,
+          onApproved: _approvedDescription,
+        ),
       Column(
         children: [
           SwitchListTile(
