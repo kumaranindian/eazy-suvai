@@ -1,5 +1,6 @@
 // M14: the plan page shows the AI features of each plan and today's AI use.
 import 'package:core/core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:owner_app/features/plan/presentation/plan_page.dart';
 import 'package:owner_app/router/app_router.dart';
@@ -27,6 +28,22 @@ Future<TestApp> openPlan(
 }
 
 void main() {
+  testWidgets('Settings lists the plan and opens the plan page', (
+    tester,
+  ) async {
+    final app = await openPlan(tester, proData());
+    await app.go(Routes.settings);
+    final tile = find.byKey(const ValueKey('settings.plan'));
+    expect(tile, findsOneWidget);
+    expect(
+      find.descendant(of: tile, matching: find.text('Pro')),
+      findsOneWidget,
+    );
+    await app.tap(tile);
+    expect(app.location, Routes.plan);
+    expect(find.text('AI use today'), findsOneWidget);
+  });
+
   testWidgets('plan cards list the AI features; Free has none', (tester) async {
     await openPlan(tester, const {});
     expect(

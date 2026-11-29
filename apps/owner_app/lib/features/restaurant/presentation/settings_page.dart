@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../router/app_router.dart';
+import '../../plan/data/plan_repository.dart';
+import '../../plan/presentation/plan_page.dart';
 import '../data/restaurant_repository.dart';
 import '../../theme/data/theme_repository.dart';
 import 'menu_link_page.dart';
@@ -81,6 +83,16 @@ class SettingsPage extends ConsumerWidget {
         l10n.menuLinkTitle,
         r == null ? null : menuUrl(r.slug),
         Routes.menuLink,
+      ),
+      // The plan: limits, AI features and today's AI use, upgrades.
+      (
+        const ValueKey('settings.plan'),
+        Icons.workspace_premium_outlined,
+        l10n.planTitle,
+        r == null
+            ? null
+            : planName(ref.watch(plansProvider).value ?? const [], r.planId),
+        Routes.plan,
       ),
       (
         const ValueKey('settings.account'),
