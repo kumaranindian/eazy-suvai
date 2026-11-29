@@ -247,19 +247,34 @@ describe("admins and the dashboard (FR-084, FR-085)", () => {
   });
 
   it("keeps stats/platform with the trigger and shows the FR-085 counts", async () => {
+    // Earlier suites create and delete restaurants; their onRestaurantStats
+    // triggers can still be arriving (each reset deletes restaurants, so the
+    // late ones also subtract). Wait until the counter stops moving and
+    // measure from there.
+    const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    const count = async () => ((await readPlatformStats(db)).restaurants as number | undefined) ?? 0;
+    let baseline = await count();
+    for (let quiet = 0, until = Date.now() + 20000; quiet < 3000 && Date.now() < until; quiet += 500) {
+      await sleep(500);
+      const now = await count();
+      if (now !== baseline) {
+        baseline = now;
+        quiet = -500;
+      }
+    }
     await restaurant("r1", {});
     await restaurant("r2", { status: "suspended", subscription: { status: "active", planId: "pro" }, counts: { items: 20 } });
     await db.collection("upgradeRequests").add({ restaurantId: "r1", status: "pending", createdAt: Timestamp.now() });
     // The onRestaurantStats trigger (Functions emulator) counts both.
     const end = Date.now() + 20000;
     let stats = await readPlatformStats(db);
-    while ((stats.restaurants as number) < 2 && Date.now() < end) {
-      await new Promise((r) => setTimeout(r, 200));
+    while ((stats.restaurants as number) < baseline + 2 && Date.now() < end) {
+      await sleep(200);
       stats = await readPlatformStats(db);
     }
-    // The trigger counted them (late triggers from earlier tests may add to
-    // this cumulative counter, so only the lower bound is exact here).
-    expect(stats.restaurants).toBeGreaterThanOrEqual(2);
+    // The trigger counted them (more late triggers may still add, so only
+    // the lower bound is exact here).
+    expect(stats.restaurants).toBeGreaterThanOrEqual(baseline + 2);
     // A drifted counter is fixed by the recompute, which is exact.
     await db.doc("stats/platform").update({ restaurants: 99 });
     expect(await recomputeStats(db)).toMatchObject({ restaurants: 2, totalItems: 25, subscriptionsByStatus: { free: 1, active: 1, grace: 0 } });
