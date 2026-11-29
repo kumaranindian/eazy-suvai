@@ -7,6 +7,7 @@ import '../media/image_object.dart';
 import '../publishing/menu_version.dart';
 import '../theme/menu_theme.dart';
 import 'opening_hours.dart';
+import '../ai/ai_models.dart';
 import 'subscription.dart';
 
 /// Social networks a profile can link to (FR-011).
@@ -233,6 +234,7 @@ class Restaurant {
     this.publishedDraftAt,
     this.versionHistory = const [],
     this.planFeatures = PlanFeatures.free,
+    this.aiOverrides = const AiOverrides(),
     this.subscription = const Subscription(),
     this.planNotice,
     this.pendingUpgradeRequestId,
@@ -276,6 +278,7 @@ class Restaurant {
         data['planFeatures'],
         planId: data['planId'] as String? ?? 'free',
       ),
+      aiOverrides: AiOverrides.fromMap(data['aiOverrides']),
       subscription: Subscription.fromMap(
         data['subscription'],
         planId: data['planId'] as String? ?? 'free',
@@ -338,6 +341,9 @@ class Restaurant {
 
   /// The plan's flags (M10; written by Functions on plan changes).
   final PlanFeatures planFeatures;
+
+  /// M14: a platform admin's override of the plan's AI flags and quotas.
+  final AiOverrides aiOverrides;
 
   /// Paid or free, with dates (M10, FR-080).
   final Subscription subscription;
@@ -409,6 +415,7 @@ class Restaurant {
     publishedDraftAt: publishedDraftAt,
     versionHistory: versionHistory,
     planFeatures: planFeatures,
+    aiOverrides: aiOverrides,
     subscription: subscription,
     planNotice: planNotice,
     pendingUpgradeRequestId: pendingUpgradeRequestId,
