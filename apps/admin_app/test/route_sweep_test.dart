@@ -15,6 +15,7 @@ final adminRoutes = <String>[
   Routes.plans,
   Routes.catalog,
   Routes.audit,
+  Routes.aiUsage,
   Routes.settings,
 ];
 

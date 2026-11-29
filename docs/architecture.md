@@ -40,6 +40,9 @@ The FRD requires the customer menu to load in 2.5 s or less on 4G, with an initi
 | `/sitemap.xml` | Active, published restaurants only |
 | `/robots.txt` | Static file: allows the menu pages; disallows `/q/`; points to the sitemap |
 | `/e` (POST) | Analytics beacon (M09; needs its own rewrite above `**`) |
+| `/{slug}?lang=ta` or `ar` | The menu in Tamil or Arabic (M14): approved translations, Tamil or Arabic words, RTL for Arabic, its own canonical and `hreflang` links. English when the menu has no translations in that language |
+| `/{slug}/assist` (POST) | "Help me choose" chat (M14): the `menuAssistant` function through its own rewrite above `**` (only that function holds the API key) |
+| `/_es/assist-{hash}.js` | The chat script, loaded on the first tap of the button; content-hashed, cached a year (M14) |
 
 - The function reads `slugs/{slug}`, then `restaurants/{rid}` (status), the current version `restaurants/{rid}/versions/{n}`, and the live availability overlay `restaurants/{rid}/live/availability`.
 - Response header: `Cache-Control: public, max-age=0, s-maxage=60`, so a new visit sees a change within 60 s (FR-044).
@@ -63,7 +66,7 @@ All timestamps are Firestore `Timestamp` in UTC. IDs are Firestore auto-IDs unle
 | `restaurants/{rid}` | Tenant root (4.2) | Owner (allowed fields only), Functions |
 | `slugs/{slug}` | `{restaurantId, current: bool, createdAt, replacedAt?, reclaimedAt?, releasedAt?}`; one doc per current or old slug. `changeSlug` (M03) sets the old one to `current: false` with `replacedAt` and keeps it for 301s | Functions |
 | `qrCodes/{code}` | `{restaurantId, kind: 'restaurant'}`; permanent, never reused | Functions |
-| `plans/{planId}` | `name`, `limits {maxItems, maxCategories, maxBranches, premiumThemes, defaultThemeId, analyticsDays, qrLogo, removeBranding}`, `prices {CUR: {monthly, annual}}` (minor units), `billing[]`, `isFree`, `active`, `sort` (M10). Readable by owners and admins | Admin via Functions |
+| `plans/{planId}` | `name`, `limits {maxItems, maxCategories, maxBranches, premiumThemes, defaultThemeId, analyticsDays, qrLogo, removeBranding, aiDescriptions, aiMenuImport, aiChat, aiDailyDescriptions, aiDailyImports, aiDailyChat}` (AI: M14), `prices {CUR: {monthly, annual}}` (minor units), `billing[]`, `isFree`, `active`, `sort` (M10). Readable by owners and admins | Admin via Functions |
 | `dietaryLabels/{id}`, `itemTags/{id}` | `name`, `icon` (a key the apps draw: `veg`, `nonVeg`, `vegan`, `egg`, `spicy`, `bestseller`, `chefsSpecial`, `new`), `color` (`#RRGGBB`), `sort`, `retired` (FR-104). Seeded by `functions/scripts/seed-platform.mjs` (M04) | Admin via Functions |
 | `themes/{id}` | `name`, `premium`, `sort`, `retired`, `updatedAt`, `tokens {primary, secondary, background, surface, text, font, layout, cardLayout, mode}`: colours `#RRGGBB`, `layout` list or grid, `cardLayout` compact, image-top or image-left, `mode` light or dark. Seeded by `seed-platform.mjs` (M05: 6 themes, 2 non-premium). Readable by verified owners and admins | Admin via Functions |
 | `config/platform` | `reservedSlugs[]`, `graceDays` (default 14), `fonts[]` (Google Fonts families, M05), `currencies{code: decimals}`, `liveIdleMinutes` (default 30) and `liveMaxMinutes` (default 120) for open public menus. Readable by verified owners and admins (M05, for the font list), so it must never hold secrets | Admin via Functions |
@@ -72,11 +75,13 @@ All timestamps are Firestore `Timestamp` in UTC. IDs are Firestore auto-IDs unle
 | `auditLogs/{id}` | `actorUid`, `actorRole`, `action`, `restaurantId?`, `target`, `reason?`, `details`, `at`, `expireAt` (TTL 2 years) | Functions only |
 | `paymentArchive/{rid}_{pid}` | Payments of purged restaurants: business name, amount, currency, method, reference, period, `retainUntil` (8 years) (M12) | Functions only |
 | `analyticsEvents/{id}` | Raw beacon events, `expireAt` (TTL 90 days) | Functions only |
+| `aiUsage/{id}` | One Claude call (M14): `feature`, `restaurantId`, `model`, `promptVersion`, tokens, `latencyMs`, `ok`, `errorCode?`, `batch`, `costMicroUsd` (estimate), `expireAt` (TTL 90 days). No prompt or customer text | Functions only |
+| `aiRateLimits/{key}` | Customer chat limits (M14): `ip_{hmac}_{hour}` and `s_{sessionId}` with `count`, `expireAt` (TTL) | Functions only |
 | `stats/platform` | Counters for the admin dashboard (FR-085): restaurants and subscriptions by status, items, views, QR visits; M13 (FRD §13): `activated`, `publishedMenus`, `qrDownloads`, `conversions`, `renewals`, `medianMinutesToFirstPublish`, `monthly.{yyyy-MM}.{views,qrVisits}` | Functions only |
 
 ### 4.2 Tenant subtree `restaurants/{rid}`
 
-Root document fields: `name`, `nameLower` (for admin search), `ownerName`, `ownerEmail`, `ownerMobile` (E.164), `pricesNeedReview`, `businessType`, `description`, `logo`, `cover` (image objects, 4.4), `contact {phone, email, address, city, postalCode, website, social{instagram, facebook, x, youtube, googleMaps}}`, `openingHours {mon: "07:00-11:00,18:00-23:30", …}`, `visibility {phone, email, address, hours, social}`, `country`, `currency`, `timezone`, `themeId`, `themeSettings {primary, secondary, background, font, layout, cardLayout, mode}`, `slug`, `qrCode`, `status` (`active`, `suspended`, `deactivated`, `deleted`), `ownerUid`, `planId`, `planFeatures {maxItems, maxCategories, premiumThemes, analyticsDays, qrLogo, removeBranding}` (M10, copied from the plan), `subscription {status: free|active|grace, planId, billing, startAt, expiresAt, graceEndsAt, remindersSent[]}`, `pendingUpgradeRequestId`, `planNotice`, `counts {categories, items}`, `publishedVersion` (int or null), `publishedAt`, `publishedDraftAt`, `publishedCurrency`, `versionHistory[]` (M06), `draftUpdatedAt`, `setupCompletedAt?`, `createdAt`, `deactivatedAt?`.
+Root document fields: `name`, `nameLower` (for admin search), `ownerName`, `ownerEmail`, `ownerMobile` (E.164), `pricesNeedReview`, `businessType`, `description`, `logo`, `cover` (image objects, 4.4), `contact {phone, email, address, city, postalCode, website, social{instagram, facebook, x, youtube, googleMaps}}`, `openingHours {mon: "07:00-11:00,18:00-23:30", …}`, `visibility {phone, email, address, hours, social}`, `country`, `currency`, `timezone`, `themeId`, `themeSettings {primary, secondary, background, font, layout, cardLayout, mode}`, `slug`, `qrCode`, `status` (`active`, `suspended`, `deactivated`, `deleted`), `ownerUid`, `planId`, `planFeatures {maxItems, maxCategories, premiumThemes, analyticsDays, qrLogo, removeBranding, aiDescriptions, aiMenuImport, aiChat, aiDailyDescriptions, aiDailyImports, aiDailyChat}` (M10, M14; copied from the plan), `aiOverrides {descriptions?, menuImport?, chat?, dailyDescriptions?, dailyImports?, dailyChat?}` (M14, admin only, audited), `subscription {status: free|active|grace, planId, billing, startAt, expiresAt, graceEndsAt, remindersSent[]}`, `pendingUpgradeRequestId`, `planNotice`, `counts {categories, items}`, `publishedVersion` (int or null), `publishedAt`, `publishedDraftAt`, `publishedCurrency`, `versionHistory[]` (M06), `draftUpdatedAt`, `setupCompletedAt?`, `createdAt`, `deactivatedAt?`.
 
 The root document's profile and theme fields are the **draft**. They go live only when published (FR-012).
 
@@ -110,6 +115,11 @@ Theme fields (M05):
 | `analyticsDaily/{yyyy-MM-dd}` | `views`, `qrVisits`, `categoryTaps {cid: n}`, `itemOpens {iid: n}` | Day in the restaurant's time zone |
 | `payments/{id}` | `amountMinor`, `currency`, `method`, `reference`, `paidAt`, `recordedBy` | Admin only (FR-106) |
 | `subscriptionHistory/{id}` | Every plan change with reason | Functions only |
+| `aiDescriptions/{iid}` | AI draft per dish: `en`, `ta`, `ar`, `status` (`draft`, `approved`, `edited`, `discarded`), `tone`, `languages`, `facts`, `model`, `promptVersion`, `inputHash`, `generatedAt`, `reviewedAt`, `batchId?` | Functions only; owner reads (M14) |
+| `translations/{iid}` | `description {ta?, ar?}`, `forDescription` (hash of the English), `forText`, `source` (`ai` or `owner`) | Copied into the snapshot (`items[].i18n`) only while `forDescription` matches the item's English (M14) |
+| `aiBatches/{id}` | Message Batch of descriptions: `anthropicBatchId`, `itemIds[]`, `status`, `counts`, `quotaDay` | Functions only (M14) |
+| `menuImports/{id}` | Menu import: `status` (`uploading` → `queued` → `processing` → `ready_for_review` → `committed`, or `failed`, `discarded`), `files[]`, `result` (review list), `expireAt` | Functions only; files in Storage `menu-imports/{id}/`; purged after 30 days (M14) |
+| `aiUsageDaily/{yyyy-MM-dd}` | `counts {feature}` (quota), `calls`, `errors`, `tokens`, `costMicroUsd` (estimate), `byModel` | Restaurant's local day (M14) |
 
 ### 4.3 Counts and limits
 
@@ -212,6 +222,7 @@ A shared `ResponsiveScaffold` and `Breakpoint` helper in `packages/core` impleme
 | Subscriptions | `requestUpgrade`, `recordPaymentAndActivate`, `changeSubscription`, `closeUpgradeRequest`, `adminListUpgradeRequests`, `setHiddenOverLimit`, `subscriptionDaily` | callable, schedule | M10 |
 | Admin | `setRestaurantStatus`, `adminSearchRestaurants`, `adminGetRestaurant`, `adminDashboard`, `recomputePlatformStats`, `upsertPlan`, `upsertLabel` (labels and tags), `upsertTheme`, `updatePlatformConfig`, `setAnnouncement`, `adminListCatalog`, `setAdminRole`, `adminListAdmins`; trigger `onRestaurantStats` | callable, trigger | M11 |
 | Lifecycle | `requestAccountDeletion`, `exportMenu`, `adminListAuditLogs`, `purgeDaily` (daily 02:30 IST; FRD §7.7 rules) | callable, schedule | M12 |
+| AI (M14) | `generateDishDescriptions`, `generateDescriptionsForMenu`, `reviewDishDescription`, `pollAiBatches` (every 5 min); `startMenuImport`, `processMenuImport`, `onMenuImportQueued`, `commitMenuImport`, `discardMenuImport`; `menuAssistant` (`/{slug}/assist`); `setAiOverrides`, `adminGetRestaurantAi`, `adminAiUsage`. All Claude calls through `functions/src/ai/claudeClient.ts`; see `docs/AI_FEATURES.md` | callable, schedule, trigger, HTTPS | M14 |
 | Shared | `writeAudit()`, `assertAdmin()`, `assertOwner()`, `getPlanLimits()` (M04; M10 extends it) | library | M00 |
 
 Every callable validates its input with a schema (zod) and returns typed errors with stable codes that the apps map to localized messages.
@@ -225,10 +236,11 @@ Every callable validates its input with a schema (zod) and returns typed errors 
 | Functions | Jest + Firebase emulators |
 | End-to-end | `integration_test` on the emulators for the main flows |
 | Public menu | Lighthouse CI against the emulator-hosted page (performance budget) |
+| AI (M14) | Fake Claude client in unit and emulator tests; `npm run eval` against the real API (datasets and code graders in `functions/test/evals/`) |
 
 ## 9. Decisions to revisit
 
 - Hosting multi-site domains are placeholders.
 - Identity Platform (needed for admin MFA) must be enabled on the Firebase project; check pricing.
-- Firestore TTL policies are set on `analyticsEvents.expireAt` and `auditLogs.expireAt`.
+- Firestore TTL policies are set on `analyticsEvents.expireAt` and `auditLogs.expireAt`, and (M14) `aiUsage.expireAt` and `aiRateLimits.expireAt`.
 - If analytics volume grows past Firestore limits, move raw events to BigQuery.

@@ -2,16 +2,20 @@
 // right-to-left layout, and against Flutter's accessibility guidelines
 // (tap targets, labels, text contrast). An overflow or any other layout
 // error fails the test.
+import 'package:core/core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:owner_app/app.dart';
 import 'package:owner_app/router/app_router.dart';
 
+import 'fake_ai.dart';
 import 'fake_analytics.dart';
+import 'fake_menu_import.dart';
 import 'fake_menu.dart';
 import 'fake_plan.dart';
 import 'helpers.dart';
 import 'analytics_test.dart' show sampleDays;
+import 'menu_import_test.dart' show readyImport;
 
 /// Every route a signed-in owner can open (account screens redirect).
 final ownerRoutes = <String>[
@@ -21,6 +25,12 @@ final ownerRoutes = <String>[
   Routes.menuItem('i1'),
   Routes.menuNewItem('c1'),
   Routes.menuDeleted,
+  // M14: AI review and menu import (with a draft and a ready import). In
+  // the menu block: jumping from another branch straight to a menu child
+  // route trips a framework ink assertion in tests (existing routes too).
+  Routes.menuAiReview,
+  Routes.menuImport,
+  Routes.menuImportOf('imp1'),
   Routes.share,
   Routes.analytics,
   Routes.settings,
@@ -57,6 +67,15 @@ Future<TestApp> pumpFull(
   ),
   menu: sampleMenu(),
   analytics: FakeAnalyticsRepository(sampleDays()),
+  ai: FakeAiRepository()
+    ..drafts['i1'] = AiDescriptionDraft(
+      itemId: 'i1',
+      status: AiDraftStatus.draft,
+      languages: MenuLanguage.values,
+      text: sampleDraftText,
+      generatedAt: DateTime.utc(2026, 11, 29),
+    ),
+  imports: FakeMenuImportRepository()..set(readyImport),
   overrides: [
     if (direction != null)
       textDirectionOverrideProvider.overrideWithValue(direction),
