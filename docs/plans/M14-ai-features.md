@@ -56,9 +56,9 @@ M04, M06, M07, M10, M11 (all Done).
 | `restaurants/{rid}.planFeatures` | adds the six fields above | Functions (plan sync) |
 | `restaurants/{rid}.aiOverrides` | `{descriptions?, chat?, menuImport?, dailyDescriptions?, dailyImports?, dailyChat?}` | Admin via `setAiOverrides` (audited) |
 | `restaurants/{rid}/aiDescriptions/{iid}` | `{en, ta, ar, status: draft|approved|edited|discarded, tone, languages, facts {ingredients?, cuisine?, spiceLevel?}, model, promptVersion, generatedAt, inputHash, reviewedAt?, reviewedBy?}` | Functions only; owner reads |
-| `restaurants/{rid}/translations/{iid}` | `{description: {ta?, ar?}, source: 'ai'|'owner', updatedAt}` | Functions only (approve); owner reads |
+| `restaurants/{rid}/translations/{iid}` | `{description: {ta?, ar?}, forDescription (hash of the English), forText (the English), source: 'ai'|'owner', updatedAt, updatedBy}` | Functions only (approve); owner reads |
 | `restaurants/{rid}/menuImports/{importId}` | `{status: uploaded|processing|ready_for_review|committed|failed, files[], pages[], result, error?, model, promptVersion, createdAt, updatedAt, expireAt}` | Owner creates (`uploaded` only); Functions update |
-| `restaurants/{rid}/aiBatches/{batchId}` | `{anthropicBatchId, itemIds[], status, submittedAt, endedAt?, counts}` | Functions only |
+| `restaurants/{rid}/aiBatches/{batchId}` | `{feature, anthropicBatchId, itemIds[], inputHashes[], tone, languages, promptVersion, status: submitting|in_progress|processing|ended|failed, quotaDay, counts {total, processing?, succeeded, failed, written}, submittedAt, processingSince?, endedAt?}` | Functions only; owner and admin read |
 | `restaurants/{rid}/aiUsageDaily/{yyyy-MM-dd}` | `{counts {descriptions, imports, chat}, tokens {in, out, cacheRead, cacheWrite}, costMicroUsd, byModel {…}}` | Functions only; owner and admin read |
 | `aiUsage/{auto}` | `{feature, restaurantId, model, inputTokens, outputTokens, cacheReadTokens, cacheWriteTokens, latencyMs, ok, errorCode?, promptVersion, batch, at, expireAt}` (TTL 90 days) | Functions only |
 | `aiRateLimits/{key}` | `{count, windowStart, expireAt}` (TTL) | Functions only |
@@ -83,10 +83,10 @@ Day keys use the restaurant's time zone (`dayKeyIn`, as analytics does).
 
 ### 2. Feature 1 – descriptions
 
-- [ ] Prompt `prompts/descriptions.ts`; callables `generateDishDescriptions`, `reviewDishDescription`, `generateDescriptionsForMenu`; schedule `pollAiBatches`
-- [ ] Snapshot schema 2 (`translations`), renderer language switcher, `text.ts` in ta/ar, RTL
-- [ ] Owner app: generate panel in the item editor, bulk action with progress, review (approve / regenerate / discard), Tamil and Arabic fonts
-- [ ] Rules for `aiDescriptions`, `translations`, `aiUsageDaily`
+- [x] Prompt `prompts/descriptions.ts` (`desc-2026-11-28`); callables `generateDishDescriptions`, `reviewDishDescription`, `generateDescriptionsForMenu`; schedule `pollAiBatches` (every 5 minutes)
+- [x] Snapshot: `items[].i18n` and `languages` (optional fields, so `SNAPSHOT_SCHEMA` stays 1: older versions render as before); renderer `?lang=ta|ar`, switcher, `text.ts` in ta/ar, RTL, per-language canonical and hreflang, translated JSON-LD; `previewMenu` takes `lang`
+- [x] Owner app: AI card in the item editor (write, edit per language, approve, write again, discard), bulk action with batch progress on the menu page, review page (`/menu/ai-review`, approve all). Tamil and Arabic fonts: the system fonts on Android and iOS, Flutter's Noto fallback on the web (no CSP on the app sites), so nothing is bundled
+- [x] Rules for `aiDescriptions`, `translations`, `aiBatches`, `aiUsageDaily` (`firestore-tests/test/ai.test.js`)
 
 ### 3. Feature 3 – menu import
 
@@ -123,9 +123,17 @@ Day keys use the restaurant's time zone (`dayKeyIn`, as analytics does).
 
 - `src/public/render-menu.emu.test.ts` "serves an active, published menu…" expects 304 and gets 200. It fails on the base commit 93c17ed too (live menu updates), so it is not caused by M14; fix separately.
 
+## Notes
+
+- **Translations follow the English.** `translations/{iid}.forDescription` is a hash of the English the owner approved them with. The snapshot copies them only while it still matches the item's description, so an English edit can never leave a contradicting Tamil or Arabic on the menu; the owner app shows "out of date" (it compares `forText`).
+- **Customer-facing Tamil and Arabic strings** (`MENU_TEXT_TA`, `MENU_TEXT_AR` in `functions/src/public/text.ts`) need a native speaker's review before launch. The state pages stay English.
+- **Emulator:** functions that bind a secret make each emulator worker ask Secret Manager, which a demo project cannot answer; triggers then ran late (admin.emu stats test). `scripts/write-emulator-secrets.mjs` writes a git-ignored placeholder `functions/.secret.local` before every emulator script.
+- Description language choice on the public menu is a link (`?lang=`); it is not remembered across visits.
+
 ## Completion notes
 
 ## Change log
 
 - 2026-11-28: Plan written; scope decisions agreed (above).
+- 2026-11-29: Feature 1 done: descriptions backend (sync up to 20 dishes, Message Batches above), public menu in Tamil and Arabic, owner app review UI. Tests: functions unit 407, AI emulator 24, rules 169, owner app 252, core 238, admin app 54.
 - 2026-11-28: Step 1 done: `functions/src/ai/` (config, claudeClient, usage, access, quota), plan AI flags and quotas, error codes. Unit tests (37) and emulator tests (quota, usage) pass. Quality-tier calls send the server-side refusal fallback (`fallbacks: "default"`; off with `AI_REFUSAL_FALLBACK=false`).
