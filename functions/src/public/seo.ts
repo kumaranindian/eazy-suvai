@@ -4,15 +4,15 @@
  * (Restaurant → Menu → MenuSection → MenuItem) and `sitemap.xml`.
  * `robots.txt` is static: `scripts/write-robots.mjs`.
  */
-import type { MenuSnapshot, SnapshotImage, SnapshotItem } from "../publishing/snapshot";
+import type { MenuLanguage, MenuSnapshot, SnapshotImage, SnapshotItem } from "../publishing/snapshot";
 import { majorAmount } from "./format";
 import { openingHoursSpecification } from "./hours";
 import { esc, safeUrl } from "./html";
-import { fill, menuText } from "./text";
+import { fill, menuText, type MenuText } from "./text";
 
-/** Page title: "{Name} – Menu | EazySuvai". */
-export function pageTitle(s: MenuSnapshot): string {
-  return `${s.profile.name} – ${menuText(s.locale).titleSuffix}`;
+/** Page title: "{Name} – Menu | EazySuvai", in the page's language when given. */
+export function pageTitle(s: MenuSnapshot, t: MenuText = menuText(s.locale)): string {
+  return `${s.profile.name} – ${t.titleSuffix}`;
 }
 
 /** Collapses whitespace and cuts at a word boundary, with an ellipsis. */
@@ -60,7 +60,7 @@ function ogLocale(locale: string): string {
  * @param availability The live overlay, for the JSON-LD offers.
  * @return Safe HTML.
  */
-export function seoHead(s: MenuSnapshot, canonicalUrl: string, availability: Record<string, boolean> = {}): string {
+export function seoHead(s: MenuSnapshot, canonicalUrl: string, availability: Record<string, boolean> = {}, lang: MenuLanguage = "en"): string {
   const title = pageTitle(s);
   const description = metaDescription(s);
   const img = shareImage(s);
@@ -84,7 +84,7 @@ export function seoHead(s: MenuSnapshot, canonicalUrl: string, availability: Rec
     }
     tags.push(`<meta property="og:image:alt" content="${esc(s.profile.name)}">`, `<meta name="twitter:image" content="${esc(img.url)}">`);
   }
-  tags.push(`<script type="application/ld+json">${jsonForScript(menuJsonLd(s, canonicalUrl, availability))}</script>`);
+  tags.push(`<script type="application/ld+json">${jsonForScript(menuJsonLd(s, canonicalUrl, availability, lang))}</script>`);
   return tags.join("\n");
 }
 
@@ -120,9 +120,10 @@ function imageUrl(img: SnapshotImage | undefined): string | undefined {
   return img ? safeUrl(img.w1280) ?? undefined : undefined;
 }
 
-function menuItemLd(i: SnapshotItem, s: MenuSnapshot, available: boolean): Record<string, unknown> {
+function menuItemLd(i: SnapshotItem, s: MenuSnapshot, available: boolean, lang: MenuLanguage): Record<string, unknown> {
   const out: Record<string, unknown> = { "@type": "MenuItem", name: i.name };
-  if (i.description) out.description = i.description;
+  const description = (lang !== "en" ? i.i18n?.[lang]?.description : undefined) ?? i.description;
+  if (description) out.description = description;
   const image = imageUrl(i.image);
   if (image) out.image = image;
   out.offers = {
@@ -142,9 +143,10 @@ function menuItemLd(i: SnapshotItem, s: MenuSnapshot, available: boolean): Recor
  * @param s The published snapshot.
  * @param canonicalUrl The menu URL.
  * @param availability The live overlay (FR-095), for `offers.availability`.
+ * @param lang The page language (M14): translated descriptions and `inLanguage`.
  * @return The JSON-LD object.
  */
-export function menuJsonLd(s: MenuSnapshot, canonicalUrl: string, availability: Record<string, boolean> = {}): Record<string, unknown> {
+export function menuJsonLd(s: MenuSnapshot, canonicalUrl: string, availability: Record<string, boolean> = {}, lang: MenuLanguage = "en"): Record<string, unknown> {
   const p = s.profile;
   const c = p.contact;
   const out: Record<string, unknown> = {
@@ -179,9 +181,9 @@ export function menuJsonLd(s: MenuSnapshot, canonicalUrl: string, availability: 
   for (const i of s.items) byCategory.set(i.categoryId, [...(byCategory.get(i.categoryId) ?? []), i]);
   out.hasMenu = {
     "@type": "Menu",
-    name: `${p.name} – ${menuText(s.locale).menu}`,
+    name: `${p.name} – ${menuText(s.locale, lang).menu}`,
     url: canonicalUrl,
-    inLanguage: s.locale,
+    inLanguage: lang === "en" ? s.locale : lang,
     hasMenuSection: s.categories
       .filter((cat) => (byCategory.get(cat.id) ?? []).length > 0)
       .map((cat) => {
@@ -189,7 +191,7 @@ export function menuJsonLd(s: MenuSnapshot, canonicalUrl: string, availability: 
         if (cat.description) section.description = cat.description;
         const img = imageUrl(cat.image);
         if (img) section.image = img;
-        section.hasMenuItem = (byCategory.get(cat.id) ?? []).map((i) => menuItemLd(i, s, availability[i.id] ?? i.available));
+        section.hasMenuItem = (byCategory.get(cat.id) ?? []).map((i) => menuItemLd(i, s, availability[i.id] ?? i.available, lang));
         return section;
       }),
   };

@@ -5,6 +5,7 @@
  * | Path | Result |
  * | --- | --- |
  * | `/{slug}` | 200 menu, or the FR-099 state page (404, 503, 410); old slug → 301 |
+ * | `/{slug}?lang=ta` | the menu in Tamil (or `ar`) when it has translations (M14) |
  * | `/{slug}/live.json` | `{v, a}`: live version and availability, polled by the open page |
  * | `/q/{code}` | 302 to `/{slug}?src=qr` (FR-048) |
  * | `/sitemap.xml` | FRD §7.6 (`robots.txt` is a static Hosting file) |
@@ -95,6 +96,11 @@ export function menuBaseUrl(env: NodeJS.ProcessEnv = process.env): string {
   const v = env.MENU_BASE_URL?.trim().replace(/\/$/, "");
   if (v && /^https?:\/\/[^/]+$/.test(v)) return v;
   return MENU_ORIGINS[projectIdOf(env)] ?? DEFAULT_MENU_BASE_URL;
+}
+
+/** The `lang` query parameter (M14), when it names a translated language. */
+export function requestedLanguage(query: string): string | undefined {
+  return /[?&]lang=(ta|ar)(&|$)/.exec(query)?.[1];
 }
 
 const sha256 = (s: string) => createHash("sha256").update(s, "utf8").digest("base64");
@@ -223,6 +229,7 @@ export async function handleMenuRequest(db: Firestore, req: MenuRequest, deps: S
           version: m.version,
           live: `/${m.slug}/live.json`,
           liveLimits: m.limits,
+          lang: requestedLanguage(req.query),
         });
         return withEtag(req, html(200, body, deps));
       }

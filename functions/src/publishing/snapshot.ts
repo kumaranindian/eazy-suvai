@@ -8,6 +8,8 @@
  * contract (master plan, Cross-module notes): change it only together with
  * the renderer and bump {@link SNAPSHOT_SCHEMA}.
  */
+import { createHash } from "node:crypto";
+
 import { resolveTheme, parseThemeSettings, parseThemeTokens, type ResolvedTheme, type ThemeSettings, type ThemeTokens } from "../theme";
 
 type Data = Record<string, unknown>;
@@ -88,11 +90,25 @@ export interface SnapshotCategory {
   sequence: number;
 }
 
+/** Languages the public menu can switch to (M14). English is the item's own text. */
+export const MENU_LANGUAGES = ["en", "ta", "ar"] as const;
+export type MenuLanguage = (typeof MENU_LANGUAGES)[number];
+export type TranslatedLanguage = Exclude<MenuLanguage, "en">;
+export const TRANSLATED_LANGUAGES: readonly TranslatedLanguage[] = ["ta", "ar"];
+
+/** Longest translated description copied into the snapshot. */
+export const MAX_TRANSLATION_CHARS = 500;
+
 export interface SnapshotItem {
   id: string;
   categoryId: string;
   name: string;
   description?: string;
+  /**
+   * Approved Tamil and Arabic descriptions (M14). Only present when the
+   * translation was approved for the item's current English description.
+   */
+  i18n?: Partial<Record<TranslatedLanguage, { description: string }>>;
   image?: SnapshotImage;
   /** Integer minor units of `snapshot.currency` (BR-019). */
   priceMinor: number;
@@ -118,6 +134,11 @@ export interface MenuSnapshot {
   locale: string;
   /** IANA time zone for opening hours. */
   timezone: string;
+  /**
+   * Languages offered by the switcher, English first (M14). Absent when the
+   * menu has no translations: versions published before M14 compare equal.
+   */
+  languages?: MenuLanguage[];
 }
 
 /** One Firestore document: id plus data. */
@@ -142,9 +163,37 @@ export interface DraftInput {
   themeTokens: unknown;
   /** Storage path → public URL for every rendition that could be resolved. */
   imageUrls: Record<string, string>;
+  /** `translations/{iid}` data by item id (M14). */
+  translations?: Record<string, Data>;
 }
 
 // ---- helpers ---------------------------------------------------------------
+
+/**
+ * Ties a translation to the English description it was approved with
+ * (`translations/{iid}.forDescription`). When the owner later edits the
+ * English text, the key no longer matches and the old Tamil and Arabic are
+ * left out of the next publish instead of contradicting it.
+ *
+ * @param description The item's English description (may be empty).
+ * @return A short hash.
+ */
+export function translationKey(description: unknown): string {
+  const text = typeof description === "string" ? description.trim() : "";
+  return createHash("sha256").update(text, "utf8").digest("hex").slice(0, 16);
+}
+
+/** The approved translations of one item that still match its English text. */
+export function itemTranslations(item: Data, translation: Data | undefined): SnapshotItem["i18n"] {
+  if (!translation || translation.forDescription !== translationKey(item.description)) return undefined;
+  const d = (translation.description ?? {}) as Data;
+  const out: NonNullable<SnapshotItem["i18n"]> = {};
+  for (const l of TRANSLATED_LANGUAGES) {
+    const text = str(d[l]);
+    if (text) out[l] = { description: text.slice(0, MAX_TRANSLATION_CHARS) };
+  }
+  return Object.keys(out).length > 0 ? out : undefined;
+}
 
 function str(v: unknown): string | undefined {
   return typeof v === "string" && v.trim() !== "" ? v.trim() : undefined;
@@ -358,10 +407,14 @@ export function buildSnapshot(input: DraftInput): MenuSnapshot {
     if (desc) out.description = desc;
     const img = snapshotImage(d.image, urls);
     if (img) out.image = img;
+    const i18n = itemTranslations(d, input.translations?.[i.id]);
+    if (i18n) out.i18n = i18n;
     return out;
   });
 
-  return {
+  const translated = TRANSLATED_LANGUAGES.filter((l) => items.some((i) => i.i18n?.[l]));
+
+  const snapshot: MenuSnapshot = {
     schema: SNAPSHOT_SCHEMA,
     profile,
     theme: themeOf(r, input.themeTokens),
@@ -371,6 +424,8 @@ export function buildSnapshot(input: DraftInput): MenuSnapshot {
     locale: localeFor(r.country),
     timezone: str(r.timezone) ?? "UTC",
   };
+  if (translated.length > 0) snapshot.languages = ["en", ...translated];
+  return snapshot;
 }
 
 // ---- change summary (FR-065) ----------------------------------------------
@@ -442,8 +497,8 @@ export function diffSnapshots(before: MenuSnapshot | null, after: MenuSnapshot):
     firstPublish: prev === null,
     profileChanged:
       prev !== null &&
-      stableJson([prev.profile, prev.currency, prev.locale, prev.timezone]) !==
-        stableJson([after.profile, after.currency, after.locale, after.timezone]),
+      stableJson([prev.profile, prev.currency, prev.locale, prev.timezone, prev.languages]) !==
+        stableJson([after.profile, after.currency, after.locale, after.timezone, after.languages]),
     themeChanged:
       prev !== null &&
       stableJson([prev.theme.themeId, prev.theme.tokens, prev.theme.settings]) !==

@@ -22,12 +22,12 @@
  * three columns, content at most 1200 px wide.
  */
 import { cssVariables, type ResolvedTheme } from "../theme";
-import type { MenuSnapshot, SnapshotImage, SnapshotItem, SnapshotLabel } from "../publishing/snapshot";
+import type { MenuLanguage, MenuSnapshot, SnapshotImage, SnapshotItem, SnapshotLabel } from "../publishing/snapshot";
 import { BODY_SCRIPT, HEAD_SCRIPT } from "./client-script";
 import { formatPrice } from "./format";
 import { anchorId, esc, safeUrl } from "./html";
 import { pageTitle, seoHead } from "./seo";
-import { MENU_TEXT_EN, menuText, type MenuText } from "./text";
+import { LANGUAGE_NAMES, MENU_TEXT_EN, menuText, RTL_LANGUAGES, type MenuText } from "./text";
 
 /** Customer-facing words (kept as an export for the M06 callers). */
 export const MENU_TEXT = MENU_TEXT_EN;
@@ -53,6 +53,11 @@ export interface RenderOptions {
   liveLimits?: { idleMinutes: number; maxMinutes: number };
   /** Include the inline script. Default: on for public pages, off for the draft. */
   scripts?: boolean;
+  /**
+   * The language the customer chose (`?lang=`, M14). Used only when the
+   * snapshot offers it (`snapshot.languages`); otherwise English.
+   */
+  lang?: string;
   /** Extra tags for `<head>`. Must be safe HTML. */
   headExtra?: string;
   /** Extra HTML before `</body>`. Must be safe HTML. */
@@ -108,7 +113,7 @@ function labelIcon(label: SnapshotLabel): string {
  * unavailable item is marked `data-off`, and is `hidden` when the owner
  * hides unavailable items.
  */
-function itemHtml(item: SnapshotItem, s: MenuSnapshot, available: boolean, t: MenuText): string {
+function itemHtml(item: SnapshotItem, s: MenuSnapshot, available: boolean, t: MenuText, lang: MenuLanguage = "en"): string {
   const price = formatPrice(item.priceMinor, s.currency, s.locale);
   const pills: string[] = [];
   if (!available) pills.push(`<span class="badge sold">${esc(t.soldOut)}</span>`);
@@ -132,9 +137,58 @@ function itemHtml(item: SnapshotItem, s: MenuSnapshot, available: boolean, t: Me
   return `<li class="${cls}" data-id="${esc(item.id)}"${filterData}${available ? "" : ` data-off aria-disabled="true"${s.profile.hideUnavailable ? " hidden" : ""}`}>
 ${image}<div class="item-body">
 <div class="item-head"><h3 class="item-name">${esc(item.name)}</h3><span class="price">${esc(price)}</span></div>
-${item.description ? `<p class="item-desc">${esc(item.description)}</p>` : ""}
+${descriptionHtml(item, lang)}
 ${pills.length > 0 ? `<div class="item-meta">${pills.join("")}</div>` : ""}
 </div></li>`;
+}
+
+/**
+ * The description in the chosen language (M14). Without a translation the
+ * English is shown, marked `lang="en"` so screen readers switch voice.
+ * On a translated page the text sets its own direction (`dir="auto"`).
+ */
+function descriptionHtml(item: SnapshotItem, lang: MenuLanguage): string {
+  if (lang !== "en") {
+    const translated = item.i18n?.[lang]?.description;
+    if (translated) return `<p class="item-desc" dir="auto">${esc(translated)}</p>`;
+    if (item.description) return `<p class="item-desc" lang="en" dir="auto">${esc(item.description)}</p>`;
+    return "";
+  }
+  return item.description ? `<p class="item-desc">${esc(item.description)}</p>` : "";
+}
+
+/** The language to render: the requested one when the snapshot offers it, else English. */
+export function menuLanguage(s: MenuSnapshot, requested: string | undefined): MenuLanguage {
+  const offered = s.languages ?? [];
+  return requested && requested !== "en" && (offered as string[]).includes(requested) ? (requested as MenuLanguage) : "en";
+}
+
+/** A link to the menu in a language: `/{slug}` for English, `/{slug}?lang=ta` otherwise. */
+export function languageHref(slug: string, lang: MenuLanguage): string {
+  return lang === "en" ? `/${slug}` : `/${slug}?lang=${lang}`;
+}
+
+/**
+ * The language switcher (M14): plain links, so it works without JavaScript
+ * and every language has its own URL (cached and indexed separately).
+ */
+export function languageSwitcherHtml(s: MenuSnapshot, slug: string, current: MenuLanguage, t: MenuText): string {
+  const langs = s.languages ?? [];
+  if (langs.length < 2) return "";
+  const links = langs
+    .map((l) => `<a href="${esc(languageHref(slug, l))}" hreflang="${l}" lang="${l}"${l === current ? " aria-current=\"true\"" : ""}>${esc(LANGUAGE_NAMES[l])}</a>`)
+    .join("");
+  return `<nav class="langs" aria-label="${esc(t.language)}">${links}</nav>`;
+}
+
+/** `<link rel="alternate" hreflang>` for every language, plus x-default (English). */
+export function hreflangLinks(s: MenuSnapshot, origin: string, slug: string): string {
+  const langs = s.languages ?? [];
+  if (langs.length < 2) return "";
+  return langs
+    .map((l) => `<link rel="alternate" hreflang="${l}" href="${esc(origin + languageHref(slug, l))}">`)
+    .concat(`<link rel="alternate" hreflang="x-default" href="${esc(origin + languageHref(slug, "en"))}">`)
+    .join("");
 }
 
 /** Three wisps of steam; their rise and fade is the `sp-steam` animation. */
@@ -260,6 +314,10 @@ const CSS = `${BASE_CSS}
 .no-cover h1{color:var(--es-on-primary);text-shadow:none}
 .logo{width:64px;height:64px;border-radius:14px;object-fit:cover;background:var(--es-surface);border:2px solid #fff;flex:none}
 .page{padding-bottom:8px}
+.langs{display:flex;flex-wrap:wrap;gap:4px;margin-inline-start:auto}
+.langs a{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;border-radius:999px;color:inherit;font-size:.9rem;text-decoration:none;border:1px solid rgba(255,255,255,.6)}
+.langs a[aria-current]{background:#fff;color:#111;font-weight:600}
+[dir=rtl] .is-featured{box-shadow:inset -3px 0 0 var(--es-secondary)}
 .cats{position:sticky;top:0;z-index:5;background:var(--es-background);border-bottom:1px solid var(--es-border);margin-inline:-16px;padding-inline:16px}
 .cats ul{position:relative;display:flex;gap:8px;list-style:none;margin:0;padding:10px 0;overflow-x:auto;scrollbar-width:none}
 .cats a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--es-border);background:var(--es-surface);color:var(--es-surface-text);text-decoration:none;white-space:nowrap}
@@ -321,7 +379,9 @@ export function rootCss(theme: MenuSnapshot["theme"]["resolved"]): string {
  * @return A complete HTML document.
  */
 export function renderMenuPage(s: MenuSnapshot, options: RenderOptions = {}): string {
-  const t = menuText(s.locale);
+  const lang = menuLanguage(s, options.lang);
+  const t = menuText(s.locale, lang);
+  const rtl = RTL_LANGUAGES.has(lang);
   const theme = s.theme.resolved;
   const availability = options.availability ?? {};
   const isAvailable = (i: SnapshotItem) => availability[i.id] ?? i.available;
@@ -358,22 +418,30 @@ export function renderMenuPage(s: MenuSnapshot, options: RenderOptions = {}): st
       const id = anchorId("c", c.id);
       return `<section id="${id}" aria-labelledby="${id}-h"${off(shown(c))}><h2 id="${id}-h">${esc(c.name)}</h2>${
         c.description ? `<p class="cat-desc">${esc(c.description)}</p>` : ""
-      }<ul class="items">${items.map((i) => itemHtml(i, s, isAvailable(i), t)).join("")}</ul></section>`;
+      }<ul class="items">${items.map((i) => itemHtml(i, s, isAvailable(i), t, lang)).join("")}</ul></section>`;
     })
     .join("\n");
 
   const featuredHtml = featured.length > 0 && categories.length > 0
     ? `<section id="featured" aria-labelledby="featured-h"${off(featured.some(visible))}><h2 id="featured-h">${esc(t.featured)}</h2><ul class="items">${featured
-      .map((i) => itemHtml(i, s, isAvailable(i), t))
+      .map((i) => itemHtml(i, s, isAvailable(i), t, lang))
       .join("")}</ul></section>`
     : "";
 
   const p = s.profile;
   const robots = options.draft ? "<meta name=\"robots\" content=\"noindex,nofollow\">" : "";
-  const seo = options.canonicalUrl && !options.draft ? seoHead(s, options.canonicalUrl, availability) : "";
+  // Each language is its own page: its canonical carries ?lang=, and every
+  // language points to the others (hreflang).
+  const origin = options.canonicalUrl && options.slug ? options.canonicalUrl.slice(0, options.canonicalUrl.length - options.slug.length - 1) : "";
+  const canonical = options.canonicalUrl && options.slug ? origin + languageHref(options.slug, lang) : options.canonicalUrl;
+  const seo = canonical && !options.draft
+    ? seoHead(s, canonical, availability, lang) + (options.slug ? hreflangLinks(s, origin, options.slug) : "")
+    : "";
+  const switcher = options.slug && !options.draft ? languageSwitcherHtml(s, options.slug, lang, t) : "";
   const bodyClass = `layout-${theme.layout} card-${theme.cardLayout} mode-${theme.mode}`;
   const data = [
     options.slug ? ` data-slug="${esc(options.slug)}"` : "",
+    lang !== "en" ? ` data-lang="${lang}"` : "",
     options.beacon ? ` data-beacon="${esc(options.beacon)}"` : "",
     scripts ? ` data-more="${esc(t.more)}" data-less="${esc(t.less)}" data-close="${esc(t.close)}" data-sold="${esc(t.soldOut)}"${hide ? " data-hide-off" : ""}` : "",
     scripts && options.version !== undefined ? ` data-v="${options.version}"` : "",
@@ -384,11 +452,11 @@ export function renderMenuPage(s: MenuSnapshot, options: RenderOptions = {}): st
   ].join("");
 
   return `<!DOCTYPE html>
-<html lang="${esc(s.locale)}" dir="ltr">
+<html lang="${esc(lang === "en" ? s.locale : lang)}" dir="${rtl ? "rtl" : "ltr"}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(pageTitle(s))}</title>
+<title>${esc(pageTitle(s, t))}</title>
 ${robots}
 <meta name="color-scheme" content="${theme.mode === "dark" ? "dark" : "light"}">
 <meta name="theme-color" content="${esc(theme.primary)}">
@@ -404,7 +472,7 @@ ${scripts ? splashHtml(s, t) : ""}
 ${options.draft ? `<div class="draft" role="note">${esc(t.previewBanner)}</div>` : ""}
 <header class="hero${p.cover ? "" : " no-cover"}">
 ${p.cover ? imgTag(p.cover, { sizes: "100vw", cls: "cover", eager: true }) : ""}
-<div class="hero-band"><div class="wrap hero-main">${p.logo ? imgTag(p.logo, { sizes: "64px", cls: "logo", alt: p.name, eager: true }) : ""}<h1>${esc(p.name)}</h1></div></div>
+<div class="hero-band"><div class="wrap hero-main">${p.logo ? imgTag(p.logo, { sizes: "64px", cls: "logo", alt: p.name, eager: true }) : ""}<h1>${esc(p.name)}</h1>${switcher}</div></div>
 </header>
 <div class="wrap page">
 ${nav}

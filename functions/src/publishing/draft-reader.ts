@@ -76,7 +76,8 @@ export async function loadVersion(db: Firestore, read: Reader, rid: string, n: n
 
 /**
  * Loads the draft of `restaurants/{rid}`: the root, every category and item
- * (deleted ones included, the builder filters), the platform labels and
+ * (deleted ones included, the builder filters), the approved translations
+ * (M14), the platform labels and
  * tags, the chosen theme's tokens, the plan limits and the current version.
  *
  * @param db Firestore.
@@ -94,9 +95,10 @@ export async function loadDraft(db: Firestore, rid: string, tx?: Transaction): P
   const planId = typeof restaurant.planId === "string" ? restaurant.planId : "free";
   const published = typeof restaurant.publishedVersion === "number" ? restaurant.publishedVersion : null;
 
-  const [categories, items, labels, tags, theme, limits, current] = await Promise.all([
+  const [categories, items, translations, labels, tags, theme, limits, current] = await Promise.all([
     read.query(root.collection("categories")),
     read.query(root.collection("items")),
+    read.query(root.collection("translations")),
     read.query(db.collection("dietaryLabels")),
     read.query(db.collection("itemTags")),
     themeId ? read.get(db.doc(`themes/${themeId}`)) : Promise.resolve(null),
@@ -112,6 +114,7 @@ export async function loadDraft(db: Firestore, rid: string, tx?: Transaction): P
       labels: byId(labels),
       tags: byId(tags),
       themeTokens: theme ? (dataOf(theme)?.tokens ?? null) : null,
+      translations: byId(translations),
     },
     limits,
     themePremium: theme ? dataOf(theme)?.premium === true : false,

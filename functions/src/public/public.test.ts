@@ -13,7 +13,7 @@ import { routeOf } from "./routes";
 import { sampleSnapshot } from "./sample-menu";
 import { jsonForScript, menuJsonLd, metaDescription, pageTitle, seoHead, sitemapXml, truncate } from "./seo";
 import { liveLimitsOf } from "./live-limits";
-import { CACHE_PUBLIC, MENU_ORIGINS, contentSecurityPolicy, handleMenuRequest, menuBaseUrl } from "./serve";
+import { CACHE_PUBLIC, MENU_ORIGINS, contentSecurityPolicy, handleMenuRequest, menuBaseUrl, requestedLanguage } from "./serve";
 import { STATE_STATUS, renderStatePage, type StateKind } from "./state-pages";
 import { MENU_TEXT_EN } from "./text";
 
@@ -501,5 +501,74 @@ describe("handleMenuRequest without data", () => {
     expect(removeBrandingFrom("free", undefined)).toBe(false);
     expect(removeBrandingFrom("pro", undefined)).toBe(true);
     expect(removeBrandingFrom("free", { limits: { removeBranding: true } })).toBe(true);
+  });
+});
+
+describe("languages (M14)", () => {
+  const translated = () => {
+    const s = sampleSnapshot();
+    s.languages = ["en", "ta", "ar"];
+    s.items[0] = { ...s.items[0], description: "Crisp rice crepe.", i18n: { ta: { description: "மொறுமொறுப்பான தோசை." }, ar: { description: "كريب أرز مقرمش." } } };
+    return s;
+  };
+
+  it("English by default, with a switcher and hreflang links", async () => {
+    const html = live(translated(), { slug: "spice-garden" });
+    expect(html).toContain("<html lang=\"en-IN\" dir=\"ltr\">");
+    expect(html).toContain("<nav class=\"langs\" aria-label=\"Language\">");
+    expect(html).toContain("<a href=\"/spice-garden\" hreflang=\"en\" lang=\"en\" aria-current=\"true\">English</a>");
+    expect(html).toContain("<a href=\"/spice-garden?lang=ta\" hreflang=\"ta\" lang=\"ta\">தமிழ்</a>");
+    expect(html).toContain(`<link rel="alternate" hreflang="ar" href="${CANONICAL}?lang=ar">`);
+    expect(html).toContain(`<link rel="alternate" hreflang="x-default" href="${CANONICAL}">`);
+    expect(html).toContain("Crisp rice crepe.");
+    await expectValidHtml(html);
+  });
+
+  it("Tamil: Tamil words and descriptions, English where there is no translation", async () => {
+    const s = translated();
+    s.items[1] = { ...s.items[1], description: "Only in English." };
+    const html = live(s, { slug: "spice-garden", lang: "ta" });
+    expect(html).toContain("<html lang=\"ta\" dir=\"ltr\">");
+    expect(html).toContain("மொறுமொறுப்பான தோசை.");
+    expect(html).not.toContain("Crisp rice crepe.");
+    expect(html).toContain("<p class=\"item-desc\" lang=\"en\" dir=\"auto\">Only in English.</p>");
+    expect(html).toContain("data-lang=\"ta\"");
+    expect(html).toContain(`<link rel="canonical" href="${CANONICAL}?lang=ta">`);
+    await expectValidHtml(html);
+  });
+
+  it("Arabic is right to left", async () => {
+    const html = live(translated(), { slug: "spice-garden", lang: "ar" });
+    expect(html).toContain("<html lang=\"ar\" dir=\"rtl\">");
+    expect(html).toContain("كريب أرز مقرمش.");
+    expect(html).toContain("قائمة الطعام");
+    await expectValidHtml(html);
+  });
+
+  it("falls back to English for a language the menu does not offer, and shows no switcher without translations", () => {
+    const s = translated();
+    s.languages = ["en", "ta"];
+    expect(live(s, { slug: "spice-garden", lang: "ar" })).toContain("<html lang=\"en-IN\" dir=\"ltr\">");
+    const plain = live(sampleSnapshot(), { slug: "spice-garden", lang: "ta" });
+    expect(plain).toContain("<html lang=\"en-IN\" dir=\"ltr\">");
+    expect(plain).not.toContain("class=\"langs\"");
+    expect(plain).not.toContain("hreflang");
+  });
+
+  it("the draft preview never shows the switcher", () => {
+    expect(renderMenuPage(translated(), { draft: true, slug: "spice-garden" })).not.toContain("class=\"langs\"");
+  });
+
+  it("reads only ta and ar from the query", () => {
+    expect(requestedLanguage("?lang=ta")).toBe("ta");
+    expect(requestedLanguage("?src=qr&lang=ar")).toBe("ar");
+    expect(requestedLanguage("?lang=fr")).toBeUndefined();
+    expect(requestedLanguage("?lang=tamil")).toBeUndefined();
+    expect(requestedLanguage("")).toBeUndefined();
+  });
+
+  it("the page script keeps the language in the URLs it builds", () => {
+    expect(BODY_SCRIPT).toContain("var lq=ds.lang?\"lang=\"+ds.lang:\"\"");
+    expect(BODY_SCRIPT).toContain("\"?v=\"+v+(lq?\"&\"+lq:\"\")");
   });
 });
