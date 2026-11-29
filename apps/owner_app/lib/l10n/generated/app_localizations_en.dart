@@ -2730,4 +2730,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String importInclude(String name) {
     return 'Add $name';
   }
+
+  @override
+  String planFeatureAiDescriptions(int count) {
+    return 'AI dish descriptions in English, Tamil and Arabic ($count a day)';
+  }
+
+  @override
+  String planFeatureAiImport(int count) {
+    return 'AI menu import from photos or PDF ($count a day)';
+  }
+
+  @override
+  String planFeatureAiChat(int count) {
+    return '\"Help me choose\" AI chat for customers ($count messages a day)';
+  }
+
+  @override
+  String get planFeatureNoAi => 'No AI features';
+
+  @override
+  String get planAiToday => 'AI use today';
+
+  @override
+  String planAiUsageDescriptions(int count, int max) {
+    return 'Descriptions: $count of $max';
+  }
+
+  @override
+  String planAiUsageImports(int count, int max) {
+    return 'Menu imports: $count of $max';
+  }
+
+  @override
+  String planAiUsageChat(int count, int max) {
+    return 'Chat messages: $count of $max';
+  }
 }

@@ -4305,6 +4305,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add {name}'**
   String importInclude(String name);
+
+  /// Plan card row (M14).
+  ///
+  /// In en, this message translates to:
+  /// **'AI dish descriptions in English, Tamil and Arabic ({count} a day)'**
+  String planFeatureAiDescriptions(int count);
+
+  /// Plan card row (M14).
+  ///
+  /// In en, this message translates to:
+  /// **'AI menu import from photos or PDF ({count} a day)'**
+  String planFeatureAiImport(int count);
+
+  /// Plan card row (M14).
+  ///
+  /// In en, this message translates to:
+  /// **'\"Help me choose\" AI chat for customers ({count} messages a day)'**
+  String planFeatureAiChat(int count);
+
+  /// Plan card row for plans without AI (M14).
+  ///
+  /// In en, this message translates to:
+  /// **'No AI features'**
+  String get planFeatureNoAi;
+
+  /// Current plan card: heading of today's AI use (M14).
+  ///
+  /// In en, this message translates to:
+  /// **'AI use today'**
+  String get planAiToday;
+
+  /// Current plan card: AI descriptions used today.
+  ///
+  /// In en, this message translates to:
+  /// **'Descriptions: {count} of {max}'**
+  String planAiUsageDescriptions(int count, int max);
+
+  /// Current plan card: AI imports used today.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu imports: {count} of {max}'**
+  String planAiUsageImports(int count, int max);
+
+  /// Current plan card: chat messages used today.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat messages: {count} of {max}'**
+  String planAiUsageChat(int count, int max);
 }
 
 class _AppLocalizationsDelegate

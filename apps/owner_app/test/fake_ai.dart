@@ -22,6 +22,7 @@ class FakeAiRepository implements AiRepository {
   final drafts = <String, AiDescriptionDraft>{};
   final translations = <String, ItemTranslation>{};
   AiBatch? batch;
+  Map<AiFeature, int> todayCounts = const {};
 
   final generated =
       <
@@ -87,6 +88,10 @@ class FakeAiRepository implements AiRepository {
 
   @override
   Stream<AiBatch?> watchLatestBatch(String restaurantId) => _watch(() => batch);
+
+  @override
+  Stream<Map<AiFeature, int>> watchDayCounts(String restaurantId, String day) =>
+      _watch(() => todayCounts);
 
   @override
   Future<void> generate(

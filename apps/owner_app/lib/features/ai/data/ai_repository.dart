@@ -22,6 +22,9 @@ abstract class AiRepository {
   /// The most recent bulk batch, or null.
   Stream<AiBatch?> watchLatestBatch(String restaurantId);
 
+  /// Quota units used on [day] (`aiUsageDaily/{day}.counts`), by feature.
+  Stream<Map<AiFeature, int>> watchDayCounts(String restaurantId, String day);
+
   /// `generateDishDescriptions`: a new draft for one dish.
   Future<void> generate(
     String restaurantId,
@@ -113,6 +116,18 @@ class FirestoreAiRepository implements AiRepository {
           );
 
   @override
+  Stream<Map<AiFeature, int>> watchDayCounts(String restaurantId, String day) =>
+      _col(restaurantId, 'aiUsageDaily').doc(day).snapshots().map((d) {
+        final counts = d.data()?['counts'];
+        return {
+          for (final f in AiFeature.values)
+            f: counts is Map && counts[f.name] is num
+                ? (counts[f.name] as num).toInt()
+                : 0,
+        };
+      });
+
+  @override
   Future<void> generate(
     String restaurantId,
     String itemId, {
@@ -198,6 +213,21 @@ final itemTranslationProvider = StreamProvider.family<ItemTranslation?, String>(
     return ref.watch(aiRepositoryProvider).watchTranslation(rid, itemId);
   },
 );
+
+/// Today's AI use (restaurant's local day), for the plan page.
+final aiTodayCountsProvider = StreamProvider<Map<AiFeature, int>>((ref) {
+  final rid = ref.watch(currentRestaurantIdProvider);
+  final zone = ref.watch(
+    currentRestaurantProvider.select((r) => r.value?.timezone),
+  );
+  if (rid == null || zone == null) return Stream.value(const {});
+  final clock = ref.watch(aiClockProvider);
+  final day = TimeService(clock: clock).dayKey(clock(), zone);
+  return ref.watch(aiRepositoryProvider).watchDayCounts(rid, day);
+});
+
+/// Tests override the clock.
+final aiClockProvider = Provider<Clock>((ref) => DateTime.now);
 
 final latestBatchProvider = StreamProvider<AiBatch?>((ref) {
   final rid = ref.watch(currentRestaurantIdProvider);
