@@ -32,6 +32,8 @@
  *   (default 120) after the page was opened it stops for good; opening
  *   the link again (a new scan) starts a new session. Both come from
  *   `config/platform` (`live-limits.ts`).
+ * - Keeps the chosen language (`<body data-lang>`, M14) in every URL it
+ *   rewrites or fetches.
  * - Analytics ({@link BEACON_SCRIPT}, M09).
  */
 
@@ -65,7 +67,8 @@ export const BODY_SCRIPT = `(function(){
 var d=document,b=d.body,ds=b.dataset,w=window;
 var f=d.getElementById("es-font");if(f){if(f.sheet)f.media="all";else f.addEventListener("load",function(){f.media="all"})}
 var src=/[?&]src=qr(&|$)/.test(location.search)?"qr":"direct";
-if(/[?&](src|v|r)=/.test(location.search)&&history.replaceState){history.replaceState(null,"",location.pathname+location.hash)}
+var lq=ds.lang?"lang="+ds.lang:"";
+if(/[?&](src|v|r)=/.test(location.search)&&history.replaceState){history.replaceState(null,"",location.pathname+(lq?"?"+lq:"")+location.hash)}
 ${BEACON_SCRIPT}
 w.esTrack=track;
 track("view",{});
@@ -114,7 +117,7 @@ function avail(a){if(!a)return;var its=d.querySelectorAll("main .item"),ch=0;
 for(var i=0;i<its.length;i++){var it=its[i],v=a[it.getAttribute("data-id")];if(typeof v!=="boolean"||it.hasAttribute("data-off")!==v)continue;
 ch=1;off(it,!v)}
 if(ch)refresh()}
-function swap(v,a){busy=1;fetch(location.pathname+"?v="+v,{credentials:"omit"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=0;
+function swap(v,a){busy=1;fetch(location.pathname+"?v="+v+(lq?"&"+lq:""),{credentials:"omit"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=0;
 var n=t?new DOMParser().parseFromString(t,"text/html"):null,nb=n&&n.body;if(!nb||!nb.querySelector("main"))return;
 var os=d.querySelector("head style"),ns=n.querySelector("head style");if(os&&ns)os.textContent=ns.textContent;d.title=n.title;
 nb.querySelectorAll("script,.splash").forEach(function(e){e.parentNode.removeChild(e)});
@@ -125,7 +128,7 @@ function poll(){var n=Date.now();if(n-t0>mins("max",120))over=1;
 if(over||n-last>mins("idle",30)){clearInterval(tm);tm=0;return}
 if(busy||d.hidden||!ds.live||!w.fetch)return;busy=1;
 fetch(ds.live,{credentials:"omit"}).then(function(r){return r.ok?r.json():null}).then(function(j){busy=0;if(!j||!("v" in j))return;
-if(j.v===null){clearInterval(tm);location.replace(location.pathname+"?r="+Date.now());return}
+if(j.v===null){clearInterval(tm);location.replace(location.pathname+"?r="+Date.now()+(lq?"&"+lq:""));return}
 if(j.v>V)swap(j.v,j.a);else avail(j.a)}).catch(function(){busy=0})}
 function sched(){clearInterval(tm);tm=0;if(!over&&!d.hidden&&ds.live){last=Date.now();tm=setInterval(poll,1e4);poll()}}
 function act(){last=Date.now();if(!tm&&!over&&!d.hidden)sched()}

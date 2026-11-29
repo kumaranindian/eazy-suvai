@@ -12,6 +12,7 @@ import {
   MAX_SNAPSHOT_BYTES,
   stableJson,
   summaryCounts,
+  translationKey,
   validateDraft,
   validateHoursDay,
   type DocEntry,
@@ -498,5 +499,46 @@ describe("renderMenuPage", () => {
     expect(safeUrl("javascript:alert(1)")).toBeNull();
     expect(safeUrl("https://ok.test/a")).toBe("https://ok.test/a");
     expect(esc("\"'&")).toBe("&quot;&#39;&amp;");
+  });
+});
+
+describe("translations (M14)", () => {
+  const withTranslations = (forText: string, description: Data) =>
+    draft({
+      categories: [cat("c1", 1000)],
+      items: [item("i1", "c1", 1000, { description: "Layered rice." }), item("i2", "c1", 2000)],
+      translations: { i1: { description, forDescription: translationKey(forText), source: "ai" } },
+    });
+
+  it("copies approved Tamil and Arabic that match the current English and lists the languages", () => {
+    const s = buildSnapshot(withTranslations("Layered rice.", { ta: "அடுக்கு சாதம்.", ar: "أرز بطبقات." }));
+    expect(s.items[0].i18n).toEqual({ ta: { description: "அடுக்கு சாதம்." }, ar: { description: "أرز بطبقات." } });
+    expect(s.items[1].i18n).toBeUndefined();
+    expect(s.languages).toEqual(["en", "ta", "ar"]);
+  });
+
+  it("leaves out translations approved for an older English text", () => {
+    const s = buildSnapshot(withTranslations("Old text.", { ta: "பழைய." }));
+    expect(s.items[0].i18n).toBeUndefined();
+    expect(s.languages).toBeUndefined();
+  });
+
+  it("lists only the languages that have text", () => {
+    const s = buildSnapshot(withTranslations("Layered rice.", { ar: "أرز بطبقات.", ta: "  " }));
+    expect(s.languages).toEqual(["en", "ar"]);
+  });
+
+  it("keys ignore surrounding spaces", () => {
+    expect(translationKey(" a ")).toBe(translationKey("a"));
+    expect(translationKey(undefined)).toBe(translationKey(""));
+    expect(translationKey("a")).not.toBe(translationKey("b"));
+  });
+
+  it("a new translation counts as a change to publish", () => {
+    const before = buildSnapshot(withTranslations("Old text.", { ta: "பழைய." }));
+    const after = buildSnapshot(withTranslations("Layered rice.", { ta: "அடுக்கு சாதம்." }));
+    const summary = diffSnapshots(before, after);
+    expect(summary.items.changed.map((c) => c.id)).toEqual(["i1"]);
+    expect(summary.profileChanged).toBe(true); // the language list appeared
   });
 });

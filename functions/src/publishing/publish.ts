@@ -30,6 +30,7 @@ import {
   DRAFT_CATEGORY_FIELDS,
   DRAFT_ITEM_FIELDS,
   DRAFT_ROOT_FIELDS,
+  MENU_LANGUAGES,
   ProblemCode,
   stableJson,
   summaryCounts,
@@ -69,6 +70,9 @@ export const rollbackMenuSchema = z
   .strict();
 
 export const restaurantOnlySchema = z.object({ restaurantId: rid }).strict();
+
+/** `previewMenu`: optionally in Tamil or Arabic (M14). */
+export const previewMenuSchema = z.object({ restaurantId: rid, lang: z.enum(MENU_LANGUAGES).optional() }).strict();
 
 /** Entries kept in `restaurants/{rid}.versionHistory` (same as the versions kept). */
 export interface VersionHistoryEntry {
@@ -524,10 +528,10 @@ export async function previewMenu(
   deps: PublishDeps = {},
 ): Promise<{ html: string; problems: PublishProblem[] }> {
   assertSignedIn(auth); // before input checks: anonymous callers learn nothing (M13)
-  const input = parseInput(restaurantOnlySchema, data);
+  const input = parseInput(previewMenuSchema, data);
   const owner = await assertPublisher(db, auth, input.restaurantId);
   const draft = await loadDraft(db, input.restaurantId);
   const urls = await imageUrlsFor(draft, deps.resolveImageUrls ?? storageUrlResolver);
   const p = prepare(draft, urls, { emailVerified: owner.emailVerified, pricesReviewed: false });
-  return { html: renderMenuPage(p.snapshot, { draft: true }), problems: p.problems };
+  return { html: renderMenuPage(p.snapshot, { draft: true, lang: input.lang }), problems: p.problems };
 }
