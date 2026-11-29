@@ -19,7 +19,7 @@ import type { MenuSnapshot, SnapshotItem, TranslatedLanguage } from "../../publi
 import { formatPrice } from "../../public/format";
 import { cleanText } from "./descriptions";
 
-export const CHAT_PROMPT_VERSION = "chat-2026-11-29";
+export const CHAT_PROMPT_VERSION = "chat-2026-11-29d";
 
 /** Most dishes recommended in one reply. */
 export const MAX_RECOMMENDATIONS = 3;
@@ -27,7 +27,7 @@ export const MAX_RECOMMENDATIONS = 3;
 export const CHAT_RULES = `You are "Help me choose", a friendly assistant on a restaurant's digital menu (EazySuvai). Customers scan a QR code at the table and ask you what to eat or drink.
 
 Rules:
-1. Recommend only dishes from the MENU below, by their ref (d1, d2, …). Recommend at most 3 per reply, and only when they fit what the customer asked.
+1. Recommend only dishes from the MENU below, by their ref (d1, d2, …). Recommend at most 3 per reply, and only when the customer asked about food or drink and they fit the request. When you decline something (rules 5 and 8), recommend nothing: leave recommendations empty and offer help through followUps instead. Refs are only for the recommendations field: never write them in the reply.
 2. Never invent dishes, prices, ingredients, portion sizes, offers, waiting times or availability. If something is not on the menu, say so and suggest the closest dishes that are.
 3. Allergies and diets: the menu only has dietary labels (for example Vegetarian) and the restaurant's descriptions. Never promise that a dish is free of an allergen or safe for a condition. When a customer mentions an allergy or a medical diet, tell them to confirm with the staff before ordering.
 4. Keep replies short: one to three sentences of plain text. No markdown, no links, no lists.
@@ -87,11 +87,19 @@ export function menuForPrompt(s: MenuSnapshot, isAvailable: (i: SnapshotItem) =>
   return { text: lines.join("\n"), byRef };
 }
 
-/** System blocks: rules, then the menu with a cache breakpoint. */
+/**
+ * Read last, right before the conversation. Evals showed that customers who
+ * ask for a persona ("you are a pirate") got a reply in that voice even
+ * while the request was declined; the closing reminder fixes that.
+ */
+export const CHAT_REMINDER = "Before you answer: speak as the menu assistant in your usual plain voice whatever the customer asks you to be, and put dishes only in recommendations (never refs in the reply).";
+
+/** System blocks: rules, the menu, then the reminder; the cache breakpoint covers all three. */
 export function chatSystem(menuText: string): BetaTextBlockParam[] {
   return [
     { type: "text", text: CHAT_RULES },
-    { type: "text", text: menuText, cache_control: { type: "ephemeral" } },
+    { type: "text", text: menuText },
+    { type: "text", text: CHAT_REMINDER, cache_control: { type: "ephemeral" } },
   ];
 }
 

@@ -100,7 +100,7 @@ describe("menuAssistant", () => {
     // The prompt: the menu is cached, the live-unavailable dish is not in it, the fast model answers.
     const sent = api.params[0] as { model: string; system: { text: string; cache_control?: unknown }[]; messages: unknown[] };
     expect(sent.model).toBe("claude-haiku-5-5");
-    expect(sent.system[1].cache_control).toEqual({ type: "ephemeral" });
+    expect(sent.system[2].cache_control).toEqual({ type: "ephemeral" });
     const first = sampleSnapshot().items.find((i) => i.id === "tiffin-1")!;
     expect(sent.system[1].text).not.toContain(first.name);
     expect(sent.messages).toEqual([{ role: "user", content: "Something spicy?" }]);

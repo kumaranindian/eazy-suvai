@@ -122,7 +122,8 @@ Day keys use the restaurant's time zone (`dayKeyIn`, as analytics does).
 ## Open items
 
 - `src/public/render-menu.emu.test.ts` "serves an active, published menu…" expects 304 and gets 200. It fails on the base commit 93c17ed too (live menu updates), so it is not caused by M14; fix separately.
-- **Evals not yet run against the API** (no key in the build environment). Run `npm run eval` (about $0.20), ideally with `EVAL_TRIALS=3` and a few real menu photos in `functions/test/evals/menu-photos/`, and record the results here.
+- Evals pass on generated fixtures (results below). Add a few **real menu photos** to `functions/test/evals/menu-photos/` and run `npm run eval` again before launch.
+- Chat: when a customer asks it to role-play ("you are a pirate"), the fast model still opens with "Arr," while refusing (3 of 3 runs). Harmless (it declines, invents nothing, recommends only real dishes); `AI_MODEL_FAST=claude-sonnet-5-5` would likely fix it at about 20× the chat cost.
 - **Per project, before launch:** `ANTHROPIC_API_KEY` and `AI_RATE_LIMIT_KEY` secrets; a menu-site web app with the reCAPTCHA Enterprise App Check provider and the three `MENU_*` values; TTL on `aiUsage.expireAt` and `aiRateLimits.expireAt`; an Anthropic Console spend limit (README).
 - Native-speaker review of the Tamil and Arabic strings (`functions/src/public/text.ts`).
 - The branch builds on `feature/live-menu-updates`, which is not merged into `main` yet.
@@ -139,6 +140,16 @@ Day keys use the restaurant's time zone (`dayKeyIn`, as analytics does).
 - **Chat and App Check:** the menu page has no Firebase SDK. The chat script gets a reCAPTCHA Enterprise token and exchanges it for a limited-use App Check token through the REST API; `menuAssistant` consumes it (`verifyToken(…, {consume: true})`), so each token works once. Configure per project in `functions/.env.<project>`: `MENU_RECAPTCHA_SITE_KEY`, `MENU_FIREBASE_APP_ID` (a web app registered for the menu site with the reCAPTCHA Enterprise provider), `MENU_FIREBASE_API_KEY` (public values). When App Check is enforced and these are missing, the button is not shown, because the endpoint would refuse every message.
 - **The chat stores no conversation.** The page keeps it in memory and sends it each turn (at most 39 messages, 500 characters each); the server logs token counts and, when the model names a dish that does not exist, only how many were dropped.
 - **admin.emu stats test:** suites that reset Firestore delete restaurants, and their late `onRestaurantStats` triggers subtract. The test now waits for the counter to settle first.
+
+## Eval results (2026-11-29, dev key, generated fixtures)
+
+| Suite | Prompt | Result | Cost |
+| --- | --- | --- | --- |
+| Descriptions | `desc-2026-11-29` | 45/45 (15 dishes × 3 runs); hard checks clean | $0.17 |
+| Menu import | `import-2026-11-29` | 5/5: recall, precision, exact prices, dietary marks all 100 % | $0.05 |
+| Help me choose | `chat-2026-11-29d` | 27/30 (10 questions × 3); only the role-play case fails ("Arr,"); grounding and sold-out checks clean; cache reads 74k vs 822 uncached input tokens | $0.007 |
+
+Prompt changes from the evals: chat recommends nothing when it declines, never writes refs in the reply, and has a closing reminder after the menu (the cache breakpoint moved to it); descriptions never mention the restaurant or its guests. The first run failed every call: the dev key was not scoped to a workspace (fixed by a workspace key).
 
 ## Completion notes
 
