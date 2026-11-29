@@ -96,9 +96,9 @@ Day keys use the restaurant's time zone (`dayKeyIn`, as analytics does).
 
 ### 4. Feature 2 – Help me choose
 
-- [ ] `menuAssistant` HTTPS at `/{slug}/assist`: App Check verify, rate limits, prompt caching, grounding check
-- [ ] Public menu: lazy-loaded chat sheet, chips, dish cards, CSP update, size budget
-- [ ] Rules (`aiRateLimits` closed)
+- [x] `menuAssistant` HTTPS at `/{slug}/assist` (Hosting rewrite `/*/assist`): origin check, limited-use App Check token verified and consumed, zod input, plan flag, rate limits (20 per session, 30 an hour per IP as an HMAC under the `AI_RATE_LIMIT_KEY` secret; `aiRateLimits` TTL), daily quota, fast model with the menu in a cached system block, grounding (short refs, unknown refs dropped and counted in the log, cards built from the published menu)
+- [x] Public menu: "Help me choose" button (hidden until the page script shows it), chat script loaded on first tap from `/_es/assist-{hash}.js` (immutable cache, under 12 KB, `textContent` only), chips, dish cards with "Show on menu", en/ta/ar words, RTL; a new version is not swapped in while the chat is open; CSP adds the chat script and, only when configured, reCAPTCHA Enterprise and the App Check exchange
+- [x] Rules: `aiRateLimits` closed (`firestore-tests/test/ai.test.js`)
 
 ### 5. Tests and evals
 
@@ -132,12 +132,16 @@ Day keys use the restaurant's time zone (`dayKeyIn`, as analytics does).
 - **The import trigger skips** when the key is the emulator placeholder; emulator tests call `runMenuImport` with a fake client.
 - Camera capture is not offered in the import picker (photos are taken with the phone camera first); `image_picker` could add it later.
 - Description language choice on the public menu is a link (`?lang=`); it is not remembered across visits.
+- **Chat and App Check:** the menu page has no Firebase SDK. The chat script gets a reCAPTCHA Enterprise token and exchanges it for a limited-use App Check token through the REST API; `menuAssistant` consumes it (`verifyToken(…, {consume: true})`), so each token works once. Configure per project in `functions/.env.<project>`: `MENU_RECAPTCHA_SITE_KEY`, `MENU_FIREBASE_APP_ID` (a web app registered for the menu site with the reCAPTCHA Enterprise provider), `MENU_FIREBASE_API_KEY` (public values). When App Check is enforced and these are missing, the button is not shown, because the endpoint would refuse every message.
+- **The chat stores no conversation.** The page keeps it in memory and sends it each turn (at most 39 messages, 500 characters each); the server logs token counts and, when the model names a dish that does not exist, only how many were dropped.
+- **admin.emu stats test:** suites that reset Firestore delete restaurants, and their late `onRestaurantStats` triggers subtract. The test now waits for the counter to settle first.
 
 ## Completion notes
 
 ## Change log
 
 - 2026-11-28: Plan written; scope decisions agreed (above).
+- 2026-11-29: Feature 2 done: `menuAssistant`, chat on the public menu. Tests: functions unit 438, emulator 173 of 174 (only the open render-menu item fails).
 - 2026-11-29: Feature 3 done: menu import backend, rules, purge, owner app import and review. Tests: functions unit 423, AI and lifecycle emulator 42, rules 173, owner app 257.
 - 2026-11-29: Feature 1 done: descriptions backend (sync up to 20 dishes, Message Batches above), public menu in Tamil and Arabic, owner app review UI. Tests: functions unit 407, AI emulator 24, rules 169, owner app 252, core 238, admin app 54.
 - 2026-11-28: Step 1 done: `functions/src/ai/` (config, claudeClient, usage, access, quota), plan AI flags and quotas, error codes. Unit tests (37) and emulator tests (quota, usage) pass. Quality-tier calls send the server-side refusal fallback (`fallbacks: "default"`; off with `AI_REFUSAL_FALLBACK=false`).
