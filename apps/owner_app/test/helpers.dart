@@ -11,6 +11,7 @@ import 'package:go_router/go_router.dart';
 import 'package:owner_app/app.dart';
 import 'package:owner_app/features/account/data/account_notices.dart';
 import 'package:owner_app/features/ai/data/ai_repository.dart';
+import 'package:owner_app/features/ai/data/menu_import_repository.dart';
 import 'package:owner_app/features/account/data/account_repository.dart';
 import 'package:owner_app/features/analytics/data/analytics_repository.dart';
 import 'package:owner_app/features/auth/data/registration_repository.dart';
@@ -27,6 +28,7 @@ import 'package:owner_app/router/app_router.dart';
 
 import 'fake_ai.dart';
 import 'fake_analytics.dart';
+import 'fake_menu_import.dart';
 import 'fake_menu.dart';
 import 'fake_plan.dart';
 import 'fake_publishing.dart';
@@ -293,6 +295,8 @@ Future<TestApp> pumpOwnerApp(
   PlatformNotice notice = const PlatformNotice(),
   AccountRepository? account,
   FakeAiRepository? ai,
+  FakeMenuImportRepository? imports,
+  FakeMenuImportFilePicker? importPicker,
   List<Override> overrides = const [],
 }) async {
   await setWidth(tester, width, height: height);
@@ -341,6 +345,12 @@ Future<TestApp> pumpOwnerApp(
         // M14: AI descriptions in memory (never the real callables).
         aiRepositoryProvider.overrideWithValue(
           (ai ?? FakeAiRepository())..menu ??= menus,
+        ),
+        menuImportRepositoryProvider.overrideWithValue(
+          imports ?? FakeMenuImportRepository(),
+        ),
+        menuImportFilePickerProvider.overrideWithValue(
+          importPicker ?? FakeMenuImportFilePicker(),
         ),
         qrPdfViewBuilderProvider.overrideWithValue(
           (pdf) => Text('PDF ${pdf.length} bytes'),

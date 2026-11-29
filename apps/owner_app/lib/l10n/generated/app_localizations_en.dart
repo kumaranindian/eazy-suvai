@@ -2575,4 +2575,154 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiDishGone => 'This dish was deleted.';
+
+  @override
+  String get importButton => 'Import menu from photos';
+
+  @override
+  String get importTitle => 'Import your menu';
+
+  @override
+  String get importIntro =>
+      'Take clear photos of your printed menu, or choose a PDF. AI reads the dishes, prices and sections; you check everything before it\'s added. Up to 10 files, 10 MB each.';
+
+  @override
+  String get importPick => 'Choose photos or PDF';
+
+  @override
+  String get importPickMore => 'Add more';
+
+  @override
+  String get importRead => 'Read my menu';
+
+  @override
+  String get importTooMany => 'Choose up to 10 files.';
+
+  @override
+  String importTooBig(String name) {
+    return '$name is larger than 10 MB.';
+  }
+
+  @override
+  String importUploading(int done, int total) {
+    return 'Uploading $done of $total…';
+  }
+
+  @override
+  String get importReading => 'Reading your menu…';
+
+  @override
+  String get importReadingHelp =>
+      'This takes about a minute per page. You can leave this screen; we\'ll keep it for you on the menu page.';
+
+  @override
+  String get importFailedTitle => 'We couldn\'t read this menu';
+
+  @override
+  String get importFailedNothing =>
+      'No dishes were found. Try sharper photos taken straight on, in good light.';
+
+  @override
+  String get importFailedUnreadable =>
+      'The files couldn\'t be opened. Use JPG, PNG, WebP or PDF.';
+
+  @override
+  String get importFailedOther =>
+      'Something went wrong while reading. Try again in a moment.';
+
+  @override
+  String get importTryAgain => 'Try again';
+
+  @override
+  String get importReviewIntro =>
+      'Check each dish. Dishes already on your menu are left out unless you tick them.';
+
+  @override
+  String get importNewCategory => 'New section · hidden until you turn it on';
+
+  @override
+  String get importExistingCategory => 'Adds to your existing section';
+
+  @override
+  String get importAlreadyOnMenu => 'Already on your menu';
+
+  @override
+  String get importCheckThis => 'Check this one';
+
+  @override
+  String importPage(int page) {
+    return 'Page $page';
+  }
+
+  @override
+  String get importPhotoPdf => 'This page is in your PDF.';
+
+  @override
+  String get importSectionName => 'Section name';
+
+  @override
+  String importCommit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Add $count dishes',
+      one: 'Add 1 dish',
+      zero: 'Choose dishes to add',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importFixErrors =>
+      'Fill in the price and dietary classification of every dish you add.';
+
+  @override
+  String get importDiscard => 'Discard import';
+
+  @override
+  String get importDiscardTitle => 'Discard this import?';
+
+  @override
+  String get importDiscardMessage =>
+      'The photos and everything read from them are deleted. Nothing on your menu changes.';
+
+  @override
+  String importDoneTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dishes added',
+      one: '1 dish added',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importDoneMessage =>
+      'New sections are hidden until you turn them on. Nothing is shown to customers until you publish.';
+
+  @override
+  String get importWriteDescriptions => 'Write descriptions with AI';
+
+  @override
+  String get importGoToMenu => 'Go to menu';
+
+  @override
+  String get importWarningsPages =>
+      'Some pages couldn\'t be read and were skipped.';
+
+  @override
+  String get importWarningsTruncated =>
+      'Some long names or descriptions were shortened to fit.';
+
+  @override
+  String importWarningsCurrency(String detected, String currency) {
+    return 'The menu shows $detected; prices are saved in $currency.';
+  }
+
+  @override
+  String get importBannerReading => 'Reading your menu…';
+
+  @override
+  String get importBannerReady => 'Your menu import is ready to review';
 }

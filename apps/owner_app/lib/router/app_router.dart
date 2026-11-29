@@ -14,6 +14,7 @@ import '../features/home/presentation/dashboard_page.dart';
 import '../features/plan/presentation/hidden_content_page.dart';
 import '../features/plan/presentation/plan_page.dart';
 import '../features/ai/presentation/ai_review_page.dart';
+import '../features/ai/presentation/menu_import_page.dart';
 import '../features/menu/application/menu_state.dart';
 import '../features/menu/presentation/menu_page.dart';
 import '../features/menu/presentation/recently_deleted_page.dart';
@@ -61,6 +62,9 @@ abstract final class Routes {
   static const menuDeleted = '/menu/deleted';
   // M14: AI descriptions waiting for review.
   static const menuAiReview = '/menu/ai-review';
+  // M14: menu import from photos or a PDF.
+  static const menuImport = '/menu/import';
+  static String menuImportOf(String id) => '/menu/import/$id';
   static String menuCategory(String id) => '/menu/category/$id';
   static String menuItem(String id) => '/menu/item/$id';
   static String menuNewItem([String? categoryId]) => categoryId == null
@@ -179,6 +183,18 @@ GoRouter appRouter(Ref ref) {
                   GoRoute(
                     path: 'ai-review',
                     builder: (context, state) => const AiReviewPage(),
+                  ),
+                  // Full screen on every size: the review needs the room.
+                  GoRoute(
+                    path: 'import',
+                    parentNavigatorKey: _rootKey,
+                    builder: (context, state) => const MenuImportPage(),
+                  ),
+                  GoRoute(
+                    path: 'import/:id',
+                    parentNavigatorKey: _rootKey,
+                    builder: (context, state) =>
+                        MenuImportPage(importId: state.pathParameters['id']),
                   ),
                   // The item editor covers the navigation bar on phones.
                   GoRoute(

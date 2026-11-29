@@ -9,7 +9,9 @@ import '../../menu/application/menu_state.dart';
 import '../../menu/presentation/menu_actions.dart';
 import '../../restaurant/data/restaurant_repository.dart';
 import '../data/ai_repository.dart';
+import '../data/menu_import_repository.dart';
 import 'ai_options_dialog.dart';
+import 'menu_import_page.dart';
 
 /// Every AI description waiting for review (M14). Approve or discard each,
 /// or approve them all; "Open dish" edits the text in the item editor first.
@@ -203,9 +205,10 @@ class _DraftCardState extends ConsumerState<_DraftCard> {
   }
 }
 
-/// The menu page's AI strip (M14): bulk-run progress, drafts waiting, and
-/// the "Write descriptions with AI" action. Empty when the plan has no AI
-/// descriptions and nothing is waiting.
+/// The menu page's AI strip (M14): bulk-run progress, drafts waiting, a
+/// menu import being read or ready, and the "Write descriptions with AI"
+/// and "Import menu from photos" actions. Empty when the plan has neither
+/// feature and nothing is waiting.
 class AiMenuStrip extends ConsumerWidget {
   const AiMenuStrip({super.key});
 
@@ -264,7 +267,18 @@ class AiMenuStrip extends ConsumerWidget {
     final batch = ref.watch(latestBatchProvider).value;
     final running = batch != null && batch.status.isOpen;
     final failed = batch != null && batch.status == AiBatchStatus.failed;
-    if (!access.enabled && pending == 0) return const SizedBox.shrink();
+    final importAccess = ref.watch(menuImportAccessProvider);
+    final latestImport = ref.watch(latestMenuImportProvider).value;
+    final importOpen =
+        latestImport != null &&
+        (latestImport.status.isWorking ||
+            latestImport.status == MenuImportStatus.readyForReview);
+    if (!access.enabled &&
+        pending == 0 &&
+        !importAccess.enabled &&
+        !importOpen) {
+      return const SizedBox.shrink();
+    }
 
     return Padding(
       key: AiKeys.banner,
@@ -291,6 +305,27 @@ class AiMenuStrip extends ConsumerWidget {
             ),
             const SizedBox(height: 8),
           ],
+          if (importOpen) ...[
+            Card.filled(
+              margin: EdgeInsetsDirectional.zero,
+              child: ListTile(
+                key: ImportKeys.banner,
+                leading: latestImport.status.isWorking
+                    ? const SizedBox.square(
+                        dimension: 24,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.document_scanner_outlined),
+                title: Text(
+                  latestImport.status.isWorking
+                      ? l10n.importBannerReading
+                      : l10n.importBannerReady,
+                ),
+                onTap: () => context.push(Routes.menuImportOf(latestImport.id)),
+              ),
+            ),
+            const SizedBox(height: 8),
+          ],
           if (pending > 0)
             Card.filled(
               margin: EdgeInsetsDirectional.zero,
@@ -312,6 +347,15 @@ class AiMenuStrip extends ConsumerWidget {
               onPressed: () => _bulk(context, ref),
               icon: const Icon(Icons.auto_awesome_outlined),
               label: Text(l10n.aiBulkTitle),
+            ),
+          ],
+          if (importAccess.enabled && !importOpen) ...[
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              key: ImportKeys.button,
+              onPressed: () => context.push(Routes.menuImport),
+              icon: const Icon(Icons.document_scanner_outlined),
+              label: Text(l10n.importButton),
             ),
           ],
         ],
