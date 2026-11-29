@@ -88,8 +88,6 @@ class CategoryListPane extends ConsumerWidget {
             ],
           ),
         ),
-        // M14: AI description runs and drafts waiting for review.
-        const AiMenuStrip(),
         Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 8),
           child: FilledButton.tonalIcon(
@@ -100,23 +98,36 @@ class CategoryListPane extends ConsumerWidget {
           ),
         ),
         Expanded(
+          // M14: the AI strip (runs, drafts, import) scrolls with the list,
+          // so large text never pushes the list off screen.
           child: categories.isEmpty
-              ? EmptyState(
-                  icon: Icons.menu_book_outlined,
-                  title: l10n.menuNoCategoriesTitle,
-                  message: l10n.menuNoCategoriesMessage,
+              ? ListView(
+                  children: [
+                    const AiMenuStrip(),
+                    EmptyState(
+                      icon: Icons.menu_book_outlined,
+                      title: l10n.menuNoCategoriesTitle,
+                      message: l10n.menuNoCategoriesMessage,
+                    ),
+                  ],
                 )
               : ReorderableListView.builder(
                   buildDefaultDragHandles: false,
                   padding: const EdgeInsets.only(bottom: 88),
-                  header: ListTile(
-                    key: MenuKeys.allItems,
-                    minTileHeight: 56,
-                    selected: selectedId == allItemsId,
-                    leading: const Icon(Icons.view_list_outlined),
-                    title: Text(l10n.menuAllItems),
-                    subtitle: Text(l10n.menuItemCount(menu.items.length)),
-                    onTap: () => onOpen(allItemsId),
+                  header: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const AiMenuStrip(),
+                      ListTile(
+                        key: MenuKeys.allItems,
+                        minTileHeight: 56,
+                        selected: selectedId == allItemsId,
+                        leading: const Icon(Icons.view_list_outlined),
+                        title: Text(l10n.menuAllItems),
+                        subtitle: Text(l10n.menuItemCount(menu.items.length)),
+                        onTap: () => onOpen(allItemsId),
+                      ),
+                    ],
                   ),
                   itemCount: categories.length,
                   onReorder: (from, to) =>

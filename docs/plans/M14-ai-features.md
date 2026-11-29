@@ -1,8 +1,8 @@
 # M14 – AI features (descriptions, menu import, "Help me choose")
 
-Status: In progress
+Status: Done (pre-launch)
 Started: 2026-11-28
-Completed:
+Completed: 2026-11-29
 
 ## Goal
 
@@ -108,20 +108,24 @@ Day keys use the restaurant's time zone (`dayKeyIn`, as analytics does).
 
 ### 6. Docs and admin
 
-- [ ] Admin app: AI overrides on the restaurant detail, AI usage page
-- [ ] `docs/AI_FEATURES.md`, `docs/architecture.md`, master plan
+- [x] Admin: `setAiOverrides` (reason, audited), `adminGetRestaurantAi`, `adminAiUsage`; admin app AI card on the restaurant detail (plan, override, effective, 30 days of usage, "Change AI settings"), AI fields in the plan editor, "AI usage" section (cost, calls, errors, tokens by feature, model and day; top restaurants)
+- [x] `docs/AI_FEATURES.md`, `docs/architecture.md` (routes, data model, functions, testing, TTL), README ("AI features": secrets, App Check settings, TTL, budget alert, evals), master plan
 
 ## Acceptance
 
-- [ ] The key never reaches a client; only AI functions bind the secret.
-- [ ] Each feature refuses with `ai-disabled` when the plan and overrides turn it off, and with `ai-quota-reached` at the limit.
-- [ ] Nothing AI-generated reaches the public menu without owner approval.
-- [ ] Chat recommendations always come from the restaurant's live menu (server-side check).
-- [ ] Lint, typecheck and all tests pass.
+- [x] The key never reaches a client; only AI functions bind the secret (`ANTHROPIC_API_KEY` on the descriptions, import and chat functions and `pollAiBatches`; `renderMenu` and the admin callables don't bind it).
+- [x] Each feature refuses with `ai-disabled` when the plan and overrides turn it off, and with `ai-quota-reached` at the limit (emulator tests for all three).
+- [x] Nothing AI-generated reaches the public menu without owner approval (drafts and imports are reviewed; translations follow the approved English; everything waits for a publish).
+- [x] Chat recommendations always come from the restaurant's live menu (refs mapped on the server; unknown refs dropped; sold-out dishes not in the prompt).
+- [x] Lint, typecheck and all tests pass, except the open render-menu item below (not M14).
 
 ## Open items
 
 - `src/public/render-menu.emu.test.ts` "serves an active, published menu…" expects 304 and gets 200. It fails on the base commit 93c17ed too (live menu updates), so it is not caused by M14; fix separately.
+- **Evals not yet run against the API** (no key in the build environment). Run `npm run eval` (about $0.20), ideally with `EVAL_TRIALS=3` and a few real menu photos in `functions/test/evals/menu-photos/`, and record the results here.
+- **Per project, before launch:** `ANTHROPIC_API_KEY` and `AI_RATE_LIMIT_KEY` secrets; a menu-site web app with the reCAPTCHA Enterprise App Check provider and the three `MENU_*` values; TTL on `aiUsage.expireAt` and `aiRateLimits.expireAt`; an Anthropic Console spend limit (README).
+- Native-speaker review of the Tamil and Arabic strings (`functions/src/public/text.ts`).
+- The branch builds on `feature/live-menu-updates`, which is not merged into `main` yet.
 
 ## Notes
 
@@ -138,9 +142,21 @@ Day keys use the restaurant's time zone (`dayKeyIn`, as analytics does).
 
 ## Completion notes
 
+Built on `feature/ai-features`. Full guide: `docs/AI_FEATURES.md`.
+
+- **Functions** (`functions/src/ai/`): `claudeClient.ts` (the only Claude caller), `config.ts`, `usage.ts`, `access.ts`, `quota.ts`, `descriptions.ts`, `menuImport.ts` and `menuImportMerge.ts`, `assistant.ts`, `admin.ts`, prompts in `prompts/`. Deployed: `generateDishDescriptions`, `generateDescriptionsForMenu`, `reviewDishDescription`, `pollAiBatches`, `startMenuImport`, `processMenuImport`, `onMenuImportQueued`, `commitMenuImport`, `discardMenuImport`, `menuAssistant`, `setAiOverrides`, `adminGetRestaurantAi`, `adminAiUsage`.
+- **Public menu** (`functions/src/public/`): `?lang=ta|ar` with RTL, switcher, hreflang and translated JSON-LD; the chat button, `/_es/assist-{hash}.js` (`assist-script.ts`) and the CSP additions; `loadMenu` returns the restaurant root.
+- **Snapshot** (`publishing/snapshot.ts`): optional `items[].i18n` and `languages`; `SNAPSHOT_SCHEMA` stays 1 because the fields are additive (older versions render unchanged). `previewMenu` takes `lang`.
+- **Owner app** (`apps/owner_app/lib/features/ai/`): AI card in the item editor, review page `/menu/ai-review`, bulk run with batch progress, menu import `/menu/import` and `/menu/import/:id`; `file_picker` added.
+- **Admin app** (`apps/admin_app/lib/features/ai/`): AI card on the restaurant detail, AI fields in the plan editor, `/ai-usage`.
+- **Core**: `AiAccess`, `AiOverrides`, `MenuLanguage`, draft, translation and batch models; `PlanFeatures` AI fields; `Restaurant.aiOverrides`.
+- **Rules and indexes**: read-only AI documents for owners and TOTP admins, closed `aiUsage`/`aiRateLimits`, Storage `menu-imports/`; TTL on `aiUsage` and `aiRateLimits`; collection-group indexes on `aiBatches.status`, `menuImports.expireAt`, `aiUsageDaily.day`.
+- **Differences from the plan**: structured outputs instead of forced tool use (the current Sonnet rejects forced `tool_choice`); `SNAPSHOT_SCHEMA` not bumped (additive); a second secret `AI_RATE_LIMIT_KEY` for hashing IPs; the menu page gets App Check tokens through the REST exchange instead of the Firebase SDK (keeps the page small); PDFs are split with `pdf-lib`; menu import is a Firestore trigger (so the owner app never waits on a long call); `adminGetRestaurantAi` is a new callable instead of extending `adminGetRestaurant`.
+
 ## Change log
 
 - 2026-11-28: Plan written; scope decisions agreed (above).
+- 2026-11-29: Docs and admin done; module Done (pre-launch). Admin callables (AI emulator 47), admin app (58), docs. Open items above.
 - 2026-11-29: Tests and evals done: extra refusal and retry cases (AI emulator 44), eval suites and graders (functions unit 449). Evals not yet run against the API (needs a key).
 - 2026-11-29: Feature 2 done: `menuAssistant`, chat on the public menu. Tests: functions unit 438, emulator 173 of 174 (only the open render-menu item fails).
 - 2026-11-29: Feature 3 done: menu import backend, rules, purge, owner app import and review. Tests: functions unit 423, AI and lifecycle emulator 42, rules 173, owner app 257.

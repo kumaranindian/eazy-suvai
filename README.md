@@ -186,6 +186,37 @@ firebase use dev
 firebase deploy --only hosting,firestore,storage,functions
 ```
 
+## AI features (M14)
+
+Dish descriptions, menu import and "Help me choose" call the Claude API from Cloud Functions only. Details: `docs/AI_FEATURES.md`.
+
+One-time, per project:
+
+```bash
+firebase use dev
+firebase functions:secrets:set ANTHROPIC_API_KEY     # from the Anthropic Console
+firebase functions:secrets:set AI_RATE_LIMIT_KEY     # any long random string (hashes customer IPs)
+```
+
+- Menu chat App Check: register a web app for the menu site with the reCAPTCHA Enterprise provider and put
+  `MENU_RECAPTCHA_SITE_KEY`, `MENU_FIREBASE_APP_ID` and `MENU_FIREBASE_API_KEY` in `functions/.env.<project>`
+  (public values). Without them, and with App Check enforced, the chat button stays hidden.
+- Enable the Firestore TTL policies on `aiUsage.expireAt` and `aiRateLimits.expireAt`.
+- Optional, in `functions/.env.<project>`: `AI_MODEL_QUALITY`, `AI_MODEL_FAST`, `AI_REFUSAL_FALLBACK=false`,
+  `AI_ENFORCE_APP_CHECK=true`.
+
+**Budget alert.** The app only estimates cost (admin app, AI usage). Protect the real bill in the
+[Anthropic Console](https://console.anthropic.com): in the organisation's limits settings, set a monthly spend
+limit on the workspace that holds the key (a hard stop), and turn on spend notifications below it if your
+account offers them. Also watch the admin app's AI usage page weekly.
+Use one workspace and key per project so dev never spends prod's budget. If the limit is reached, calls fail
+and the apps show "The AI service is busy"; the menus themselves keep working.
+
+Locally, the emulator scripts write placeholder secrets to `functions/.secret.local` (git-ignored). To try the
+features against the real API, replace `ANTHROPIC_API_KEY` there with a dev key.
+
+Evals (real API, about $0.20 a run): `cd functions && ANTHROPIC_API_KEY=... npm run eval`.
+
 ## Repository layout
 
 ```

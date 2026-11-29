@@ -3650,5 +3650,14 @@
   "importBannerReady": "Your menu import is ready to review",
   "@importBannerReady": {
     "description": "Menu page banner when an import is ready."
+  },
+  "importInclude": "Add {name}",
+  "@importInclude": {
+    "description": "Import review: label of a dish's checkbox (screen readers).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

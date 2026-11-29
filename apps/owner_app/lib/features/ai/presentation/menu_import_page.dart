@@ -523,21 +523,25 @@ class _ReviewStepState extends ConsumerState<_ReviewStep> {
                     ),
                   ),
                 ),
-              Row(
+              // Side by side when they fit; stacked (import first) with
+              // large text on a phone.
+              OverflowBar(
+                alignment: MainAxisAlignment.spaceBetween,
+                overflowAlignment: OverflowBarAlignment.end,
+                overflowDirection: VerticalDirection.up,
+                spacing: 8,
+                overflowSpacing: 4,
                 children: [
                   TextButton(
                     key: ImportKeys.discard,
                     onPressed: _saving ? null : widget.onDiscard,
                     child: Text(l10n.importDiscard),
                   ),
-                  const Spacer(),
-                  Flexible(
-                    child: AppPrimaryButton(
-                      key: ImportKeys.commit,
-                      label: l10n.importCommit(count),
-                      loading: _saving,
-                      onPressed: count == 0 ? null : _commit,
-                    ),
+                  AppPrimaryButton(
+                    key: ImportKeys.commit,
+                    label: l10n.importCommit(count),
+                    loading: _saving,
+                    onPressed: count == 0 ? null : _commit,
                   ),
                 ],
               ),
@@ -607,6 +611,7 @@ class _DishRow extends StatelessWidget {
           children: [
             Checkbox(
               key: ImportKeys.include(key),
+              semanticLabel: l10n.importInclude(edit.name.text),
               value: edit.include,
               onChanged: (v) {
                 edit.include = v ?? false;

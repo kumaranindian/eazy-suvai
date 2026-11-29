@@ -4299,6 +4299,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your menu import is ready to review'**
   String get importBannerReady;
+
+  /// Import review: label of a dish's checkbox (screen readers).
+  ///
+  /// In en, this message translates to:
+  /// **'Add {name}'**
+  String importInclude(String name);
 }
 
 class _AppLocalizationsDelegate

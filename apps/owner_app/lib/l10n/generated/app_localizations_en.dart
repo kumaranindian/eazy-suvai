@@ -2725,4 +2725,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importBannerReady => 'Your menu import is ready to review';
+
+  @override
+  String importInclude(String name) {
+    return 'Add $name';
+  }
 }
