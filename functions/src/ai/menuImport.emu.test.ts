@@ -1,3 +1,4 @@
+import Anthropic from "@anthropic-ai/sdk";
 import type { BetaMessage } from "@anthropic-ai/sdk/resources/beta/messages/messages";
 import { Timestamp } from "firebase-admin/firestore";
 import sharp from "sharp";
@@ -265,5 +266,32 @@ describe("commit and discard", () => {
     expect(deleted).toEqual([importPrefix(RID, "old")]);
     expect((await importDoc("old").get()).exists).toBe(false);
     expect((await importDoc(id).get()).exists).toBe(true);
+  });
+});
+
+describe("menu import refusals", () => {
+  it("other owners cannot process, commit or discard; a running import can't be discarded", async () => {
+    const id = await queued();
+    const other = owner("u2", OTHER);
+    expect(await codeOf(processMenuImport(db, other, { restaurantId: RID, importId: id, files: ["page1.jpg"] }, { store }))).toBe("permission-denied");
+    expect(await codeOf(commitMenuImport(db, other, { restaurantId: RID, importId: id, categories: [{ name: "X", items: [{ name: "Y", priceMinor: 1, dietaryLabelId: "vegan" }] }] }))).toBe("permission-denied");
+    expect(await codeOf(discardMenuImport(db, other, { restaurantId: RID, importId: id }, { store }))).toBe("permission-denied");
+    expect(await codeOf(discardMenuImport(db, owner(), { restaurantId: RID, importId: id }, { store }))).toBe("invalid-input");
+    expect(await codeOf(commitMenuImport(db, owner(), { restaurantId: RID, importId: id, categories: [] }))).toBe("invalid-input");
+    expect(await codeOf(startMenuImport(db, null, { restaurantId: RID }))).toBe("unauthenticated");
+  });
+
+  it("a 429 on a page is retried and the import still succeeds", async () => {
+    const id = await queued();
+    let n = 0;
+    const api: MessagesApi = {
+      async create() {
+        n++;
+        if (n === 1) throw new Anthropic.RateLimitError(429, { type: "error" }, "busy", new Headers());
+        return reply(PAGE);
+      },
+    };
+    expect(await runMenuImport(db, importDoc(id), deps(api))).toBe("ready_for_review");
+    expect(n).toBe(2);
   });
 });

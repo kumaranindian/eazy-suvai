@@ -350,3 +350,22 @@ describe("generateDescriptionsForMenu", () => {
     expect(await quotaUsed()).toBe(24);
   });
 });
+
+describe("generateDescriptionsForMenu refusals", () => {
+  it("refuses Free plans, other owners, strangers and bad input before calling Claude", async () => {
+    const api = fakeApi(message(GOOD));
+    expect(await codeOf(generateDescriptionsForMenu(db, owner("u2", OTHER), { restaurantId: OTHER }, deps(api)))).toBe("ai-disabled");
+    expect(await codeOf(generateDescriptionsForMenu(db, owner("u2", OTHER), { restaurantId: RID }, deps(api)))).toBe("permission-denied");
+    expect(await codeOf(generateDescriptionsForMenu(db, null, { restaurantId: RID }, deps(api)))).toBe("unauthenticated");
+    expect(await codeOf(generateDescriptionsForMenu(db, owner(), { restaurantId: RID, scope: "some" }, deps(api)))).toBe("invalid-input");
+    expect(await codeOf(generateDescriptionsForMenu(db, owner(), { restaurantId: RID, itemIds: [] }, deps(api)))).toBe("invalid-input");
+    expect(api.calls).toBe(0);
+  });
+
+  it("a 429 inside a bulk run is retried and the dish still succeeds", async () => {
+    const limited = new Anthropic.RateLimitError(429, { type: "error" }, "busy", new Headers());
+    const api = fakeApi(limited, message(GOOD));
+    const res = await generateDescriptionsForMenu(db, owner(), { restaurantId: RID }, deps(api));
+    expect(res).toMatchObject({ mode: "sync", count: 1, succeeded: ["i1"], failed: [] });
+  });
+});
