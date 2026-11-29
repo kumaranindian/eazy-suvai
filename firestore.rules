@@ -314,6 +314,12 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Feature 3: created by startMenuImport, updated by Functions only.
+    match /restaurants/{rid}/menuImports/{importId} {
+      allow read: if isOwner(rid) || isAdmin();
+      allow write: if false;
+    }
+
     match /restaurants/{rid}/aiUsageDaily/{day} {
       allow read: if isOwner(rid) || isAdmin();
       allow write: if false;
