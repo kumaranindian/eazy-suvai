@@ -15,6 +15,12 @@ class PlanFeatures {
     this.analyticsDays = 7,
     this.qrLogo = false,
     this.removeBranding = false,
+    this.aiDescriptions = false,
+    this.aiMenuImport = false,
+    this.aiChat = false,
+    this.aiDailyDescriptions = 100,
+    this.aiDailyImports = 5,
+    this.aiDailyChat = 500,
   });
 
   factory PlanFeatures.fromMap(Object? map, {String planId = 'free'}) {
@@ -22,6 +28,8 @@ class PlanFeatures {
     if (map is! Map) return fallback;
     int? limit(Object? v, int? d) =>
         v == null ? null : (v is num && v >= 0 ? v.toInt() : d);
+    bool flag(Object? v, bool d) => v is bool ? v : d;
+    int quota(Object? v, int d) => v is int && v >= 0 ? v : d;
     return PlanFeatures(
       maxItems: map.containsKey('maxItems')
           ? limit(map['maxItems'], fallback.maxItems)
@@ -39,6 +47,15 @@ class PlanFeatures {
       removeBranding: map['removeBranding'] is bool
           ? map['removeBranding'] as bool
           : fallback.removeBranding,
+      aiDescriptions: flag(map['aiDescriptions'], fallback.aiDescriptions),
+      aiMenuImport: flag(map['aiMenuImport'], fallback.aiMenuImport),
+      aiChat: flag(map['aiChat'], fallback.aiChat),
+      aiDailyDescriptions: quota(
+        map['aiDailyDescriptions'],
+        fallback.aiDailyDescriptions,
+      ),
+      aiDailyImports: quota(map['aiDailyImports'], fallback.aiDailyImports),
+      aiDailyChat: quota(map['aiDailyChat'], fallback.aiDailyChat),
     );
   }
 
@@ -50,6 +67,9 @@ class PlanFeatures {
     analyticsDays: 365,
     qrLogo: true,
     removeBranding: true,
+    aiDescriptions: true,
+    aiMenuImport: true,
+    aiChat: true,
   );
 
   /// Null = unlimited.
@@ -59,6 +79,14 @@ class PlanFeatures {
   final int analyticsDays;
   final bool qrLogo;
   final bool removeBranding;
+
+  /// M14: AI features in the plan, and their daily quotas per restaurant.
+  final bool aiDescriptions;
+  final bool aiMenuImport;
+  final bool aiChat;
+  final int aiDailyDescriptions;
+  final int aiDailyImports;
+  final int aiDailyChat;
 }
 
 enum SubscriptionStatus {

@@ -1,6 +1,7 @@
 /// Shared EazySuvai code for the owner and admin apps.
 library;
 
+export 'src/ai/ai_models.dart';
 export 'src/auth/auth_error.dart';
 export 'src/auth/auth_layout.dart';
 export 'src/auth/auth_repository.dart';
