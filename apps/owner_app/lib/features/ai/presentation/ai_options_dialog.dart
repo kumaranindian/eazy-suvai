@@ -64,10 +64,15 @@ Future<AiOptions?> showAiOptionsDialog(
   required bool bulk,
   required int dailyLimit,
   AiOptions? initial,
+  bool askScope = true,
 }) => showDialog<AiOptions>(
   context: context,
-  builder: (_) =>
-      _AiOptionsDialog(bulk: bulk, dailyLimit: dailyLimit, initial: initial),
+  builder: (_) => _AiOptionsDialog(
+    bulk: bulk,
+    dailyLimit: dailyLimit,
+    initial: initial,
+    askScope: askScope,
+  ),
 );
 
 class _AiOptionsDialog extends StatefulWidget {
@@ -75,8 +80,11 @@ class _AiOptionsDialog extends StatefulWidget {
     required this.bulk,
     required this.dailyLimit,
     this.initial,
+    this.askScope = true,
   });
 
+  /// Bulk only: ask which dishes (off when the dishes are already chosen).
+  final bool askScope;
   final bool bulk;
   final int dailyLimit;
   final AiOptions? initial;
@@ -166,7 +174,7 @@ class _AiOptionsDialogState extends State<_AiOptionsDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (widget.bulk) ...[
+            if (widget.bulk && widget.askScope) ...[
               heading(l10n.aiBulkScope),
               SegmentedButton<bool>(
                 showSelectedIcon: false,

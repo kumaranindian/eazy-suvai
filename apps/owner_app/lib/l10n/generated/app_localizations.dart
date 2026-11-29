@@ -4071,6 +4071,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This dish was deleted.'**
   String get aiDishGone;
+
+  /// Menu page: opens the menu import (M14).
+  ///
+  /// In en, this message translates to:
+  /// **'Import menu from photos'**
+  String get importButton;
+
+  /// Menu import page title.
+  ///
+  /// In en, this message translates to:
+  /// **'Import your menu'**
+  String get importTitle;
+
+  /// Menu import: first step.
+  ///
+  /// In en, this message translates to:
+  /// **'Take clear photos of your printed menu, or choose a PDF. AI reads the dishes, prices and sections; you check everything before it\'s added. Up to 10 files, 10 MB each.'**
+  String get importIntro;
+
+  /// Opens the file picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose photos or PDF'**
+  String get importPick;
+
+  /// Adds files to the selection.
+  ///
+  /// In en, this message translates to:
+  /// **'Add more'**
+  String get importPickMore;
+
+  /// Uploads and starts reading.
+  ///
+  /// In en, this message translates to:
+  /// **'Read my menu'**
+  String get importRead;
+
+  /// Too many files picked.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose up to 10 files.'**
+  String get importTooMany;
+
+  /// A file is too big.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is larger than 10 MB.'**
+  String importTooBig(String name);
+
+  /// Upload progress.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading {done} of {total}…'**
+  String importUploading(int done, int total);
+
+  /// While Claude reads the pages.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading your menu…'**
+  String get importReading;
+
+  /// While reading.
+  ///
+  /// In en, this message translates to:
+  /// **'This takes about a minute per page. You can leave this screen; we\'ll keep it for you on the menu page.'**
+  String get importReadingHelp;
+
+  /// Import failed title.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t read this menu'**
+  String get importFailedTitle;
+
+  /// Import failed: nothing found.
+  ///
+  /// In en, this message translates to:
+  /// **'No dishes were found. Try sharper photos taken straight on, in good light.'**
+  String get importFailedNothing;
+
+  /// Import failed: unreadable files.
+  ///
+  /// In en, this message translates to:
+  /// **'The files couldn\'t be opened. Use JPG, PNG, WebP or PDF.'**
+  String get importFailedUnreadable;
+
+  /// Import failed: other.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong while reading. Try again in a moment.'**
+  String get importFailedOther;
+
+  /// Start over after a failure.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get importTryAgain;
+
+  /// Review step intro.
+  ///
+  /// In en, this message translates to:
+  /// **'Check each dish. Dishes already on your menu are left out unless you tick them.'**
+  String get importReviewIntro;
+
+  /// A category the import will create.
+  ///
+  /// In en, this message translates to:
+  /// **'New section · hidden until you turn it on'**
+  String get importNewCategory;
+
+  /// A category already on the menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds to your existing section'**
+  String get importExistingCategory;
+
+  /// Duplicate dish chip.
+  ///
+  /// In en, this message translates to:
+  /// **'Already on your menu'**
+  String get importAlreadyOnMenu;
+
+  /// Low-confidence dish chip.
+  ///
+  /// In en, this message translates to:
+  /// **'Check this one'**
+  String get importCheckThis;
+
+  /// Shows the page a dish came from.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page}'**
+  String importPage(int page);
+
+  /// No preview for PDF pages.
+  ///
+  /// In en, this message translates to:
+  /// **'This page is in your PDF.'**
+  String get importPhotoPdf;
+
+  /// Category name field in review.
+  ///
+  /// In en, this message translates to:
+  /// **'Section name'**
+  String get importSectionName;
+
+  /// Commit button.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Choose dishes to add} =1{Add 1 dish} other{Add {count} dishes}}'**
+  String importCommit(int count);
+
+  /// Validation message before committing.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in the price and dietary classification of every dish you add.'**
+  String get importFixErrors;
+
+  /// Throws the import away.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard import'**
+  String get importDiscard;
+
+  /// Confirm discard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard this import?'**
+  String get importDiscardTitle;
+
+  /// Confirm discard.
+  ///
+  /// In en, this message translates to:
+  /// **'The photos and everything read from them are deleted. Nothing on your menu changes.'**
+  String get importDiscardMessage;
+
+  /// After commit.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 dish added} other{{count} dishes added}}'**
+  String importDoneTitle(int count);
+
+  /// After commit.
+  ///
+  /// In en, this message translates to:
+  /// **'New sections are hidden until you turn them on. Nothing is shown to customers until you publish.'**
+  String get importDoneMessage;
+
+  /// After commit: describe the new dishes.
+  ///
+  /// In en, this message translates to:
+  /// **'Write descriptions with AI'**
+  String get importWriteDescriptions;
+
+  /// After commit.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to menu'**
+  String get importGoToMenu;
+
+  /// Review: some pages failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Some pages couldn\'t be read and were skipped.'**
+  String get importWarningsPages;
+
+  /// Review: text was cut.
+  ///
+  /// In en, this message translates to:
+  /// **'Some long names or descriptions were shortened to fit.'**
+  String get importWarningsTruncated;
+
+  /// Review: currency on the menu.
+  ///
+  /// In en, this message translates to:
+  /// **'The menu shows {detected}; prices are saved in {currency}.'**
+  String importWarningsCurrency(String detected, String currency);
+
+  /// Menu page banner while an import is read.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading your menu…'**
+  String get importBannerReading;
+
+  /// Menu page banner when an import is ready.
+  ///
+  /// In en, this message translates to:
+  /// **'Your menu import is ready to review'**
+  String get importBannerReady;
 }
 
 class _AppLocalizationsDelegate

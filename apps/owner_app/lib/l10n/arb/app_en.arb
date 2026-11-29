@@ -3462,5 +3462,193 @@
   "aiDishGone": "This dish was deleted.",
   "@aiDishGone": {
     "description": "Review page: the draft's dish no longer exists."
+  },
+  "importButton": "Import menu from photos",
+  "@importButton": {
+    "description": "Menu page: opens the menu import (M14)."
+  },
+  "importTitle": "Import your menu",
+  "@importTitle": {
+    "description": "Menu import page title."
+  },
+  "importIntro": "Take clear photos of your printed menu, or choose a PDF. AI reads the dishes, prices and sections; you check everything before it's added. Up to 10 files, 10 MB each.",
+  "@importIntro": {
+    "description": "Menu import: first step."
+  },
+  "importPick": "Choose photos or PDF",
+  "@importPick": {
+    "description": "Opens the file picker."
+  },
+  "importPickMore": "Add more",
+  "@importPickMore": {
+    "description": "Adds files to the selection."
+  },
+  "importRead": "Read my menu",
+  "@importRead": {
+    "description": "Uploads and starts reading."
+  },
+  "importTooMany": "Choose up to 10 files.",
+  "@importTooMany": {
+    "description": "Too many files picked."
+  },
+  "importTooBig": "{name} is larger than 10 MB.",
+  "@importTooBig": {
+    "description": "A file is too big.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "importUploading": "Uploading {done} of {total}…",
+  "@importUploading": {
+    "description": "Upload progress.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "importReading": "Reading your menu…",
+  "@importReading": {
+    "description": "While Claude reads the pages."
+  },
+  "importReadingHelp": "This takes about a minute per page. You can leave this screen; we'll keep it for you on the menu page.",
+  "@importReadingHelp": {
+    "description": "While reading."
+  },
+  "importFailedTitle": "We couldn't read this menu",
+  "@importFailedTitle": {
+    "description": "Import failed title."
+  },
+  "importFailedNothing": "No dishes were found. Try sharper photos taken straight on, in good light.",
+  "@importFailedNothing": {
+    "description": "Import failed: nothing found."
+  },
+  "importFailedUnreadable": "The files couldn't be opened. Use JPG, PNG, WebP or PDF.",
+  "@importFailedUnreadable": {
+    "description": "Import failed: unreadable files."
+  },
+  "importFailedOther": "Something went wrong while reading. Try again in a moment.",
+  "@importFailedOther": {
+    "description": "Import failed: other."
+  },
+  "importTryAgain": "Try again",
+  "@importTryAgain": {
+    "description": "Start over after a failure."
+  },
+  "importReviewIntro": "Check each dish. Dishes already on your menu are left out unless you tick them.",
+  "@importReviewIntro": {
+    "description": "Review step intro."
+  },
+  "importNewCategory": "New section · hidden until you turn it on",
+  "@importNewCategory": {
+    "description": "A category the import will create."
+  },
+  "importExistingCategory": "Adds to your existing section",
+  "@importExistingCategory": {
+    "description": "A category already on the menu."
+  },
+  "importAlreadyOnMenu": "Already on your menu",
+  "@importAlreadyOnMenu": {
+    "description": "Duplicate dish chip."
+  },
+  "importCheckThis": "Check this one",
+  "@importCheckThis": {
+    "description": "Low-confidence dish chip."
+  },
+  "importPage": "Page {page}",
+  "@importPage": {
+    "description": "Shows the page a dish came from.",
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "importPhotoPdf": "This page is in your PDF.",
+  "@importPhotoPdf": {
+    "description": "No preview for PDF pages."
+  },
+  "importSectionName": "Section name",
+  "@importSectionName": {
+    "description": "Category name field in review."
+  },
+  "importCommit": "{count, plural, =0{Choose dishes to add} =1{Add 1 dish} other{Add {count} dishes}}",
+  "@importCommit": {
+    "description": "Commit button.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importFixErrors": "Fill in the price and dietary classification of every dish you add.",
+  "@importFixErrors": {
+    "description": "Validation message before committing."
+  },
+  "importDiscard": "Discard import",
+  "@importDiscard": {
+    "description": "Throws the import away."
+  },
+  "importDiscardTitle": "Discard this import?",
+  "@importDiscardTitle": {
+    "description": "Confirm discard."
+  },
+  "importDiscardMessage": "The photos and everything read from them are deleted. Nothing on your menu changes.",
+  "@importDiscardMessage": {
+    "description": "Confirm discard."
+  },
+  "importDoneTitle": "{count, plural, =1{1 dish added} other{{count} dishes added}}",
+  "@importDoneTitle": {
+    "description": "After commit.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importDoneMessage": "New sections are hidden until you turn them on. Nothing is shown to customers until you publish.",
+  "@importDoneMessage": {
+    "description": "After commit."
+  },
+  "importWriteDescriptions": "Write descriptions with AI",
+  "@importWriteDescriptions": {
+    "description": "After commit: describe the new dishes."
+  },
+  "importGoToMenu": "Go to menu",
+  "@importGoToMenu": {
+    "description": "After commit."
+  },
+  "importWarningsPages": "Some pages couldn't be read and were skipped.",
+  "@importWarningsPages": {
+    "description": "Review: some pages failed."
+  },
+  "importWarningsTruncated": "Some long names or descriptions were shortened to fit.",
+  "@importWarningsTruncated": {
+    "description": "Review: text was cut."
+  },
+  "importWarningsCurrency": "The menu shows {detected}; prices are saved in {currency}.",
+  "@importWarningsCurrency": {
+    "description": "Review: currency on the menu.",
+    "placeholders": {
+      "detected": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "importBannerReading": "Reading your menu…",
+  "@importBannerReading": {
+    "description": "Menu page banner while an import is read."
+  },
+  "importBannerReady": "Your menu import is ready to review",
+  "@importBannerReady": {
+    "description": "Menu page banner when an import is ready."
   }
 }
