@@ -32,6 +32,27 @@ export const MENU_TEXT_EN = {
   defaultDescription: "See the menu of {name}{place}: dishes, prices and opening hours.",
   /** Label of the language switcher (M14). */
   language: "Language",
+  /** "Help me choose" chat (M14, Feature 2). */
+  assist: {
+    button: "Help me choose",
+    title: "Help me choose",
+    note: "AI suggestions from this menu. Please confirm allergies and ingredients with the staff.",
+    hello: "Hi! Tell me what you feel like, and I'll suggest dishes from this menu.",
+    placeholder: "Ask about the menu",
+    send: "Send",
+    close: "Close",
+    thinking: "Thinking…",
+    show: "Show on menu",
+    chips: ["Something spicy", "Vegetarian dishes", "What's popular?", "A light meal"],
+    errors: {
+      "default": "Sorry, I couldn't answer just now. Please try again.",
+      "rate-limited": "Lots of questions right now. Please try again in a few minutes.",
+      "session-limit": "That's all the questions for this visit. The staff will be happy to help.",
+      "ai-quota-reached": "The assistant is resting for today. The staff will be happy to help.",
+      "ai-disabled": "The assistant isn't available for this menu.",
+      "app-check": "Please reload the page and try again.",
+    } as Record<string, string>,
+  },
   states: {
     comingSoonTitle: "Menu coming soon",
     comingSoonBody: "{name} is getting its menu ready. Please check back soon.",
@@ -79,6 +100,26 @@ export const MENU_TEXT_TA: MenuText = {
   shown: "காட்டப்படும் உணவுகள்: {count}",
   defaultDescription: MENU_TEXT_EN.defaultDescription,
   language: "மொழி",
+  assist: {
+    button: "தேர்வு செய்ய உதவுங்கள்",
+    title: "தேர்வு செய்ய உதவுங்கள்",
+    note: "இந்த மெனுவிலிருந்து AI பரிந்துரைகள். ஒவ்வாமை மற்றும் பொருட்களை ஊழியர்களிடம் உறுதிப்படுத்தவும்.",
+    hello: "வணக்கம்! உங்களுக்கு என்ன சாப்பிட விருப்பம் என்று சொல்லுங்கள்; இந்த மெனுவிலிருந்து உணவுகளைப் பரிந்துரைக்கிறேன்.",
+    placeholder: "மெனுவைப் பற்றிக் கேளுங்கள்",
+    send: "அனுப்பு",
+    close: "மூடு",
+    thinking: "யோசிக்கிறேன்…",
+    show: "மெனுவில் காட்டு",
+    chips: ["காரமான உணவு", "சைவ உணவுகள்", "பிரபலமானவை எவை?", "லேசான உணவு"],
+    errors: {
+      "default": "மன்னிக்கவும், இப்போது பதிலளிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
+      "rate-limited": "இப்போது நிறைய கேள்விகள் வருகின்றன. சில நிமிடங்களில் மீண்டும் முயற்சிக்கவும்.",
+      "session-limit": "இந்த வருகைக்கான கேள்விகள் முடிந்தன. ஊழியர்கள் மகிழ்ச்சியுடன் உதவுவார்கள்.",
+      "ai-quota-reached": "உதவியாளர் இன்று ஓய்வில் இருக்கிறார். ஊழியர்கள் மகிழ்ச்சியுடன் உதவுவார்கள்.",
+      "ai-disabled": "இந்த மெனுவுக்கு உதவியாளர் இல்லை.",
+      "app-check": "பக்கத்தை மீண்டும் ஏற்றி முயற்சிக்கவும்.",
+    },
+  },
   states: MENU_TEXT_EN.states,
 };
 
@@ -105,6 +146,26 @@ export const MENU_TEXT_AR: MenuText = {
   shown: "الأطباق المعروضة: {count}",
   defaultDescription: MENU_TEXT_EN.defaultDescription,
   language: "اللغة",
+  assist: {
+    button: "ساعدني في الاختيار",
+    title: "ساعدني في الاختيار",
+    note: "اقتراحات بالذكاء الاصطناعي من هذه القائمة. يرجى التأكد من مسببات الحساسية والمكونات مع الموظفين.",
+    hello: "مرحباً! أخبرني بما تشتهيه، وسأقترح عليك أطباقاً من هذه القائمة.",
+    placeholder: "اسأل عن القائمة",
+    send: "إرسال",
+    close: "إغلاق",
+    thinking: "أفكر…",
+    show: "اعرضه في القائمة",
+    chips: ["طبق حار", "أطباق نباتية", "ما الأكثر طلباً؟", "وجبة خفيفة"],
+    errors: {
+      "default": "عذراً، لم أتمكن من الرد الآن. يرجى المحاولة مرة أخرى.",
+      "rate-limited": "هناك أسئلة كثيرة الآن. يرجى المحاولة بعد بضع دقائق.",
+      "session-limit": "انتهت الأسئلة المتاحة لهذه الزيارة. سيسعد الموظفون بمساعدتك.",
+      "ai-quota-reached": "المساعد غير متاح لبقية اليوم. سيسعد الموظفون بمساعدتك.",
+      "ai-disabled": "المساعد غير متاح لهذه القائمة.",
+      "app-check": "يرجى إعادة تحميل الصفحة والمحاولة مرة أخرى.",
+    },
+  },
   states: MENU_TEXT_EN.states,
 };
 

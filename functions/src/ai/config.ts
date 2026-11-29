@@ -7,6 +7,15 @@
  */
 
 /** The three sellable AI features. */
+/**
+ * Whether the AI endpoints require App Check: `ENFORCE_APP_CHECK=true`
+ * (prod, all callables) or `AI_ENFORCE_APP_CHECK=true` (the AI functions
+ * alone, for example in dev once debug tokens exist).
+ */
+export function aiEnforceAppCheck(env: NodeJS.ProcessEnv = process.env): boolean {
+  return env.ENFORCE_APP_CHECK === "true" || env.AI_ENFORCE_APP_CHECK === "true";
+}
+
 export type AiFeature = "descriptions" | "menuImport" | "chat";
 
 export const AI_FEATURES: readonly AiFeature[] = ["descriptions", "menuImport", "chat"];

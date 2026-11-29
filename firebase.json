@@ -72,6 +72,7 @@
       "cleanUrls": true,
       "rewrites": [
         { "source": "/e", "function": { "functionId": "collectEvent", "region": "asia-south1" } },
+        { "source": "/*/assist", "function": { "functionId": "menuAssistant", "region": "asia-south1" } },
         { "source": "**", "function": { "functionId": "renderMenu", "region": "asia-south1" } }
       ],
       "headers": [

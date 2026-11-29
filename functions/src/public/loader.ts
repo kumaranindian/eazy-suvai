@@ -21,7 +21,7 @@ import type { SitemapEntry } from "./seo";
 type Data = Record<string, unknown>;
 
 export type MenuLookup =
-  | { kind: "live"; restaurantId: string; slug: string; version: number; snapshot: MenuSnapshot; availability: Record<string, boolean>; branding: boolean; publishedAt: Date | null; limits: LiveLimits }
+  | { kind: "live"; restaurantId: string; slug: string; version: number; snapshot: MenuSnapshot; availability: Record<string, boolean>; branding: boolean; publishedAt: Date | null; limits: LiveLimits; restaurant: Data }
   | { kind: "redirect"; slug: string }
   | { kind: "coming-soon"; name: string }
   | { kind: "unavailable"; name: string }
@@ -90,6 +90,8 @@ export async function loadMenu(db: Firestore, slug: string): Promise<MenuLookup>
     branding: !removeBrandingFrom(planId, plan.data()),
     publishedAt: toDate(r.publishedAt) ?? toDate(version.get("publishedAt")),
     limits: liveLimitsOf(config.data()),
+    // M14: the root, for the AI chat flag, quota and time zone.
+    restaurant: r,
   };
 }
 

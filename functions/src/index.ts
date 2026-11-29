@@ -71,6 +71,7 @@ export {
   discardMenuImport,
   generateDescriptionsForMenu,
   generateDishDescriptions,
+  menuAssistant,
   onMenuImportQueued,
   pollAiBatches,
   processMenuImport,
