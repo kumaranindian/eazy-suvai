@@ -875,4 +875,135 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get footerEnvironmentDev => 'Development';
+
+  @override
+  String get navAiUsage => 'AI usage';
+
+  @override
+  String get aiFeatureDescriptions => 'Dish descriptions';
+
+  @override
+  String get aiFeatureMenuImport => 'Menu import';
+
+  @override
+  String get aiFeatureChat => 'Help me choose (chat)';
+
+  @override
+  String get aiCardTitle => 'AI features';
+
+  @override
+  String get aiOn => 'On';
+
+  @override
+  String get aiOff => 'Off';
+
+  @override
+  String aiPerDay(int count) {
+    return '$count a day';
+  }
+
+  @override
+  String aiFromPlan(String state, String quota) {
+    return 'From the plan: $state, $quota';
+  }
+
+  @override
+  String get aiOverridden => 'Overridden for this restaurant';
+
+  @override
+  String aiUsage30(int calls, int errors, String cost) {
+    return 'Last 30 days: $calls calls, $errors errors, $cost estimated';
+  }
+
+  @override
+  String get aiEditOverrides => 'Change AI settings';
+
+  @override
+  String get aiOverridesTitle => 'AI settings for this restaurant';
+
+  @override
+  String get aiOverridesHelp =>
+      'Overrides apply to this restaurant only, over its plan. Leave a field on \"Plan\" or empty to follow the plan.';
+
+  @override
+  String get aiFollowPlan => 'Plan';
+
+  @override
+  String get aiDailyLimit => 'Daily limit';
+
+  @override
+  String get aiDailyLimitHelp => 'Empty: the plan\'s limit';
+
+  @override
+  String get aiOverridesReason => 'Change AI settings';
+
+  @override
+  String get aiOverridesSaved => 'AI settings saved.';
+
+  @override
+  String get fieldAiDescriptions => 'AI dish descriptions';
+
+  @override
+  String get fieldAiMenuImport => 'AI menu import';
+
+  @override
+  String get fieldAiChat => 'Help me choose (AI chat)';
+
+  @override
+  String get fieldAiDailyDescriptions => 'AI descriptions per day';
+
+  @override
+  String get fieldAiDailyImports => 'AI menu imports per day';
+
+  @override
+  String get fieldAiDailyChat => 'AI chat messages per day';
+
+  @override
+  String get aiUsageTitle => 'AI usage';
+
+  @override
+  String aiUsageDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Last $days days',
+      one: 'Today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aiUsageCost => 'Estimated cost';
+
+  @override
+  String get aiUsageCalls => 'Calls';
+
+  @override
+  String get aiUsageErrors => 'Errors';
+
+  @override
+  String get aiUsageTokens => 'Tokens in / out / cached';
+
+  @override
+  String get aiUsageByFeature => 'By feature';
+
+  @override
+  String get aiUsageByModel => 'By model';
+
+  @override
+  String get aiUsageByDay => 'By day';
+
+  @override
+  String get aiUsageTop => 'Restaurants with the highest cost';
+
+  @override
+  String get aiUsageNote =>
+      'Estimated from token counts at list prices. The Anthropic invoice is the real figure; set a budget alert in the Anthropic Console (see the README).';
+
+  @override
+  String get aiUsageTruncated =>
+      'Showing the first 20,000 daily records only. Choose a shorter period.';
+
+  @override
+  String get aiUsageEmpty => 'No AI usage in this period.';
 }

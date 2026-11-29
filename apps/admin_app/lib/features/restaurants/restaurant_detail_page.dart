@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../data/admin_api.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../ai/ai_pages.dart';
 import '../../router/app_router.dart';
 import '../../widgets/admin_widgets.dart';
 import '../../widgets/read_only.dart';
@@ -439,6 +440,7 @@ class _Detail extends ConsumerWidget {
           statusCard,
           summary,
           subscriptionCard,
+          RestaurantAiCard(restaurantId: restaurantId),
           paymentsCard,
           historyCard,
           activityCard,
@@ -455,7 +457,12 @@ class _Detail extends ConsumerWidget {
             const SizedBox(width: 16),
             Expanded(
               child: Column(
-                children: [subscriptionCard, paymentsCard, historyCard],
+                children: [
+                  subscriptionCard,
+                  RestaurantAiCard(restaurantId: restaurantId),
+                  paymentsCard,
+                  historyCard,
+                ],
               ),
             ),
           ],

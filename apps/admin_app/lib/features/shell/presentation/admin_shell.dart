@@ -14,6 +14,7 @@ enum AdminSection {
   plans,
   catalog,
   audit,
+  aiUsage,
   settings,
 }
 
@@ -25,6 +26,7 @@ extension AdminSectionView on AdminSection {
     AdminSection.plans => l10n.navPlans,
     AdminSection.catalog => l10n.navCatalog,
     AdminSection.audit => l10n.navAudit,
+    AdminSection.aiUsage => l10n.navAiUsage,
     AdminSection.settings => l10n.navSettings,
   };
 
@@ -57,6 +59,11 @@ extension AdminSectionView on AdminSection {
     AdminSection.audit => AppDestination(
       icon: Icons.history_outlined,
       selectedIcon: Icons.history,
+      label: label(l10n),
+    ),
+    AdminSection.aiUsage => AppDestination(
+      icon: Icons.auto_awesome_outlined,
+      selectedIcon: Icons.auto_awesome,
       label: label(l10n),
     ),
     AdminSection.settings => AppDestination(

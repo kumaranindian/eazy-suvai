@@ -1575,6 +1575,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Development'**
   String get footerEnvironmentDev;
+
+  /// Navigation (M14).
+  ///
+  /// In en, this message translates to:
+  /// **'AI usage'**
+  String get navAiUsage;
+
+  /// AI feature name.
+  ///
+  /// In en, this message translates to:
+  /// **'Dish descriptions'**
+  String get aiFeatureDescriptions;
+
+  /// AI feature name.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu import'**
+  String get aiFeatureMenuImport;
+
+  /// AI feature name.
+  ///
+  /// In en, this message translates to:
+  /// **'Help me choose (chat)'**
+  String get aiFeatureChat;
+
+  /// Restaurant detail card (M14).
+  ///
+  /// In en, this message translates to:
+  /// **'AI features'**
+  String get aiCardTitle;
+
+  /// Feature state.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get aiOn;
+
+  /// Feature state.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get aiOff;
+
+  /// Daily quota.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} a day'**
+  String aiPerDay(int count);
+
+  /// Plan value of a feature.
+  ///
+  /// In en, this message translates to:
+  /// **'From the plan: {state}, {quota}'**
+  String aiFromPlan(String state, String quota);
+
+  /// An admin override applies.
+  ///
+  /// In en, this message translates to:
+  /// **'Overridden for this restaurant'**
+  String get aiOverridden;
+
+  /// Restaurant AI usage summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 30 days: {calls} calls, {errors} errors, {cost} estimated'**
+  String aiUsage30(int calls, int errors, String cost);
+
+  /// Opens the overrides dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Change AI settings'**
+  String get aiEditOverrides;
+
+  /// Overrides dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'AI settings for this restaurant'**
+  String get aiOverridesTitle;
+
+  /// Overrides dialog help.
+  ///
+  /// In en, this message translates to:
+  /// **'Overrides apply to this restaurant only, over its plan. Leave a field on \"Plan\" or empty to follow the plan.'**
+  String get aiOverridesHelp;
+
+  /// Override option: follow the plan.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan'**
+  String get aiFollowPlan;
+
+  /// Override field.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily limit'**
+  String get aiDailyLimit;
+
+  /// Override field help.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty: the plan\'s limit'**
+  String get aiDailyLimitHelp;
+
+  /// Reason dialog title and button.
+  ///
+  /// In en, this message translates to:
+  /// **'Change AI settings'**
+  String get aiOverridesReason;
+
+  /// Snack bar.
+  ///
+  /// In en, this message translates to:
+  /// **'AI settings saved.'**
+  String get aiOverridesSaved;
+
+  /// Plan editor switch (M14).
+  ///
+  /// In en, this message translates to:
+  /// **'AI dish descriptions'**
+  String get fieldAiDescriptions;
+
+  /// Plan editor switch.
+  ///
+  /// In en, this message translates to:
+  /// **'AI menu import'**
+  String get fieldAiMenuImport;
+
+  /// Plan editor switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Help me choose (AI chat)'**
+  String get fieldAiChat;
+
+  /// Plan editor quota.
+  ///
+  /// In en, this message translates to:
+  /// **'AI descriptions per day'**
+  String get fieldAiDailyDescriptions;
+
+  /// Plan editor quota.
+  ///
+  /// In en, this message translates to:
+  /// **'AI menu imports per day'**
+  String get fieldAiDailyImports;
+
+  /// Plan editor quota.
+  ///
+  /// In en, this message translates to:
+  /// **'AI chat messages per day'**
+  String get fieldAiDailyChat;
+
+  /// AI usage page title.
+  ///
+  /// In en, this message translates to:
+  /// **'AI usage'**
+  String get aiUsageTitle;
+
+  /// Period chooser.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{Today} other{Last {days} days}}'**
+  String aiUsageDays(int days);
+
+  /// Metric.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated cost'**
+  String get aiUsageCost;
+
+  /// Metric.
+  ///
+  /// In en, this message translates to:
+  /// **'Calls'**
+  String get aiUsageCalls;
+
+  /// Metric.
+  ///
+  /// In en, this message translates to:
+  /// **'Errors'**
+  String get aiUsageErrors;
+
+  /// Metric.
+  ///
+  /// In en, this message translates to:
+  /// **'Tokens in / out / cached'**
+  String get aiUsageTokens;
+
+  /// Section.
+  ///
+  /// In en, this message translates to:
+  /// **'By feature'**
+  String get aiUsageByFeature;
+
+  /// Section.
+  ///
+  /// In en, this message translates to:
+  /// **'By model'**
+  String get aiUsageByModel;
+
+  /// Section.
+  ///
+  /// In en, this message translates to:
+  /// **'By day'**
+  String get aiUsageByDay;
+
+  /// Section.
+  ///
+  /// In en, this message translates to:
+  /// **'Restaurants with the highest cost'**
+  String get aiUsageTop;
+
+  /// Footnote on the AI usage page.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated from token counts at list prices. The Anthropic invoice is the real figure; set a budget alert in the Anthropic Console (see the README).'**
+  String get aiUsageNote;
+
+  /// Too much data for one view.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing the first 20,000 daily records only. Choose a shorter period.'**
+  String get aiUsageTruncated;
+
+  /// Empty state.
+  ///
+  /// In en, this message translates to:
+  /// **'No AI usage in this period.'**
+  String get aiUsageEmpty;
 }
 
 class _AppLocalizationsDelegate
