@@ -107,9 +107,11 @@ describe("gradeImport", () => {
         name: items[0]?.category ?? "Tiffin",
         description: "",
         existingCategoryId: null,
-        items: items.map((i, k) => ({ key: `c0i${k}`, name: i.name, description: "", priceMinor: i.priceMinor, dietaryLabelId: i.dietaryLabelId ?? null, confidence: "high" as const, page: 0, duplicateOfItemId: null })),
+        items: items.map((i, k) => ({ key: `c0i${k}`, name: i.name, description: "", priceMinor: i.priceMinor, dietaryLabelId: i.dietaryLabelId ?? null, confidence: "high" as const, page: 0, duplicateOfItemId: null, marks: [], tagKeys: [], group: null, variant: "" })),
       },
     ],
+    tags: [],
+    organized: false,
     detectedCurrency: "",
     warnings: [],
   });

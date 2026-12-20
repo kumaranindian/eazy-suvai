@@ -889,6 +889,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiFeatureChat => 'Help me choose (chat)';
 
   @override
+  String get aiFeatureImages => 'Dish illustrations';
+
+  @override
   String get aiCardTitle => 'AI features';
 
   @override
@@ -950,6 +953,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fieldAiChat => 'Help me choose (AI chat)';
 
   @override
+  String get fieldAiImages => 'AI dish illustrations';
+
+  @override
   String get fieldAiDailyDescriptions => 'AI descriptions per day';
 
   @override
@@ -957,6 +963,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fieldAiDailyChat => 'AI chat messages per day';
+
+  @override
+  String get fieldAiDailyImages => 'AI dish illustrations per day';
 
   @override
   String get aiUsageTitle => 'AI usage';

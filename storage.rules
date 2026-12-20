@@ -93,6 +93,14 @@ service firebase.storage {
       allow update, delete: if false;
     }
 
+    // M15: draft dish illustrations, written only by Functions (PNG from a
+    // sanitised SVG). The owner and admins view them in the review; an
+    // approved one is copied into images/ and processed like an upload.
+    match /restaurants/{rid}/ai-images/{itemId}/{fileName} {
+      allow get: if isOwner(rid) || isAdmin();
+      allow list, write: if false;
+    }
+
     // ---- Default: deny ------------------------------------------------------
     match /{allPaths=**} {
       allow read, write: if false;

@@ -145,11 +145,12 @@ export async function exportMenu(
   const input = parseInput(exportSchema, data);
   const owner = await assertOwner(caller, input.restaurantId, { db, allowedStatuses: ["active", "suspended"] });
   const root = db.doc(`restaurants/${input.restaurantId}`);
-  const [cats, items, labels, tags] = await Promise.all([
+  const [cats, items, labels, tags, ownTags] = await Promise.all([
     root.collection("categories").get(),
     root.collection("items").get(),
     db.collection("dietaryLabels").get(),
     db.collection("itemTags").get(),
+    root.collection("tags").get(),
   ]);
   const now = (deps.now ?? (() => new Date()))();
   const e = buildMenuExport(
@@ -158,7 +159,7 @@ export async function exportMenu(
     cats.docs.map((d) => ({ id: d.id, data: d.data() })),
     items.docs.map((d) => ({ id: d.id, data: d.data() })),
     Object.fromEntries(labels.docs.map((d) => [d.id, str(d.get("name"))])),
-    Object.fromEntries(tags.docs.map((d) => [d.id, str(d.get("name"))])),
+    Object.fromEntries([...tags.docs, ...ownTags.docs].map((d) => [d.id, str(d.get("name"))])),
     now,
   );
   await writeAudit(

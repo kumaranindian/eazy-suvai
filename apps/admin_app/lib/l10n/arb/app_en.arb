@@ -1141,6 +1141,10 @@
   "@aiFeatureChat": {
     "description": "AI feature name."
   },
+  "aiFeatureImages": "Dish illustrations",
+  "@aiFeatureImages": {
+    "description": "AI feature name (M15)."
+  },
   "aiCardTitle": "AI features",
   "@aiCardTitle": {
     "description": "Restaurant detail card (M14)."
@@ -1237,6 +1241,10 @@
   "@fieldAiChat": {
     "description": "Plan editor switch."
   },
+  "fieldAiImages": "AI dish illustrations",
+  "@fieldAiImages": {
+    "description": "Plan editor switch (M15)."
+  },
   "fieldAiDailyDescriptions": "AI descriptions per day",
   "@fieldAiDailyDescriptions": {
     "description": "Plan editor quota."
@@ -1248,6 +1256,10 @@
   "fieldAiDailyChat": "AI chat messages per day",
   "@fieldAiDailyChat": {
     "description": "Plan editor quota."
+  },
+  "fieldAiDailyImages": "AI dish illustrations per day",
+  "@fieldAiDailyImages": {
+    "description": "Plan editor quota (M15)."
   },
   "aiUsageTitle": "AI usage",
   "@aiUsageTitle": {

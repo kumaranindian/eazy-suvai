@@ -25,18 +25,20 @@ abstract final class AiAdminKeys {
 }
 
 /// Wire names of the AI features, in display order (`AI_FEATURES`).
-const aiFeatures = ['descriptions', 'menuImport', 'chat'];
+const aiFeatures = ['descriptions', 'menuImport', 'chat', 'images'];
 
 /// Override keys per feature (`aiOverrides` in Functions).
 const _overrideKeys = {
   'descriptions': ('descriptions', 'dailyDescriptions'),
   'menuImport': ('menuImport', 'dailyImports'),
   'chat': ('chat', 'dailyChat'),
+  'images': ('images', 'dailyImages'),
 };
 
 String aiFeatureName(AppLocalizations l10n, String f) => switch (f) {
   'descriptions' => l10n.aiFeatureDescriptions,
   'menuImport' => l10n.aiFeatureMenuImport,
+  'images' => l10n.aiFeatureImages,
   _ => l10n.aiFeatureChat,
 };
 

@@ -44,6 +44,22 @@ export function quotaDay(now: Date, timeZone: string | undefined): string {
 }
 
 /**
+ * Units of today's quota still free (0 when none). A read, not a
+ * reservation: use it to size a bulk run, then reserve.
+ *
+ * @param db Firestore.
+ * @param req Restaurant, feature, limit, time zone and clock.
+ * @return Free units and units used so far today.
+ */
+export async function quotaLeft(db: Firestore, req: Omit<QuotaRequest, "units">): Promise<{ left: number; used: number }> {
+  const day = quotaDay(req.now ?? new Date(), req.timeZone);
+  const snap = await db.doc(`restaurants/${req.restaurantId}/aiUsageDaily/${day}`).get();
+  const counts = (snap.get("counts") ?? {}) as Record<string, unknown>;
+  const used = typeof counts[req.feature] === "number" ? (counts[req.feature] as number) : 0;
+  return { left: Math.max(0, req.limit - used), used };
+}
+
+/**
  * Reserves `units` of today's quota.
  *
  * @param db Firestore.

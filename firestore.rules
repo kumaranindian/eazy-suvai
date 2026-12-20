@@ -220,6 +220,14 @@ service cloud.firestore {
       allow create, delete: if false;
     }
 
+    // M15: the restaurant's own tags. Created, renamed and deleted only by
+    // createTag / updateTag / deleteTag and a confirmed menu import (names
+    // stay unique per restaurant, at most 30 live tags).
+    match /restaurants/{rid}/tags/{tid} {
+      allow read: if isOwner(rid) || isAdmin();
+      allow write: if false;
+    }
+
     function editableMenuDoc(allowed) {
       let changed = request.resource.data.diff(resource.data).affectedKeys();
       return resource.data.get('deletedAt', null) == null
@@ -316,6 +324,17 @@ service cloud.firestore {
 
     // Feature 3: created by startMenuImport, updated by Functions only.
     match /restaurants/{rid}/menuImports/{importId} {
+      allow read: if isOwner(rid) || isAdmin();
+      allow write: if false;
+    }
+
+    // M15: dish illustrations and their progress, written by Functions only.
+    match /restaurants/{rid}/aiImages/{iid} {
+      allow read: if isOwner(rid) || isAdmin();
+      allow write: if false;
+    }
+
+    match /restaurants/{rid}/aiImageJobs/{jobId} {
       allow read: if isOwner(rid) || isAdmin();
       allow write: if false;
     }

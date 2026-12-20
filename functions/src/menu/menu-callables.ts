@@ -22,6 +22,7 @@ import {
   RESTORE_DAYS,
   SEQUENCE_GAP,
 } from "./schemas";
+import { assertTagIds } from "./tags";
 
 type Data = Record<string, unknown>;
 
@@ -199,11 +200,10 @@ export async function createItem(
   const ref = items.doc();
 
   return db.runTransaction(async (tx) => {
-    const [rootSnap, categorySnap, labelSnap, ...tagSnaps] = await tx.getAll(
+    const [rootSnap, categorySnap, labelSnap] = await tx.getAll(
       root,
       categories.doc(input.categoryId),
       db.doc(`dietaryLabels/${input.dietaryLabelId}`),
-      ...input.tagIds.map((id) => db.doc(`itemTags/${id}`)),
     );
     const category = dataOf(categorySnap);
     if (!category) throw appError("not-found", "Category not found.", { field: "categoryId" });
@@ -212,9 +212,8 @@ export async function createItem(
     if (!label || label.retired === true) {
       throw appError("invalid-input", "Unknown dietary label.", { field: "dietaryLabelId" });
     }
-    if (tagSnaps.some((s) => !s.exists || s.get("retired") === true)) {
-      throw appError("invalid-input", "Unknown tag.", { field: "tagIds" });
-    }
+    // Platform tags (not retired) or this restaurant's own tags (M15).
+    await assertTagIds(tx, db, restaurantId, input.tagIds);
 
     const { planId, limits } = await limitsFor(tx, db, dataOf(rootSnap));
     const current = await liveCount(tx, items);

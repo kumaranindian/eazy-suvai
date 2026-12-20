@@ -9,8 +9,10 @@ import '../../menu/application/menu_state.dart';
 import '../../menu/presentation/menu_actions.dart';
 import '../../restaurant/data/restaurant_repository.dart';
 import '../data/ai_repository.dart';
+import '../data/illustration_repository.dart';
 import '../data/menu_import_repository.dart';
 import 'ai_options_dialog.dart';
+import 'illustrations_page.dart';
 import 'menu_import_page.dart';
 
 /// Every AI description waiting for review (M14). Approve or discard each,
@@ -237,11 +239,15 @@ class AiMenuStrip extends ConsumerWidget {
     if (!context.mounted || result == null) return;
     final message = switch (result!) {
       BulkNothing() => l10n.aiBulkNothing,
-      BulkDone(:final succeeded, :final failed) => [
+      BulkDone(:final succeeded, :final failed, :final skipped) => [
         if (succeeded > 0) l10n.aiBulkDone(succeeded),
         if (failed > 0) l10n.aiBulkSomeFailed(failed),
+        if (skipped > 0) l10n.aiBulkQuotaLeft(skipped),
       ].join(' '),
-      BulkQueued(:final count) => l10n.aiBulkQueued(count),
+      BulkQueued(:final count, :final skipped) => [
+        l10n.aiBulkQueued(count),
+        if (skipped > 0) l10n.aiBulkQuotaLeft(skipped),
+      ].join(' '),
     };
     ScaffoldMessenger.of(context)
       ..clearSnackBars()
@@ -273,10 +279,20 @@ class AiMenuStrip extends ConsumerWidget {
         latestImport != null &&
         (latestImport.status.isWorking ||
             latestImport.status == MenuImportStatus.readyForReview);
+    // M15: dish illustrations.
+    final imageAccess = ref.watch(illustrationAccessProvider);
+    final illustrations =
+        ref.watch(illustrationsProvider).value?.values ??
+        const <DishIllustration>[];
+    final toReview = illustrations.where((i) => i.canReview).length;
+    final drawing = illustrations.where((i) => i.status.isBusy).length;
     if (!access.enabled &&
         pending == 0 &&
         !importAccess.enabled &&
-        !importOpen) {
+        !importOpen &&
+        !imageAccess.enabled &&
+        toReview == 0 &&
+        drawing == 0) {
       return const SizedBox.shrink();
     }
 
@@ -356,6 +372,41 @@ class AiMenuStrip extends ConsumerWidget {
               onPressed: () => context.push(Routes.menuImport),
               icon: const Icon(Icons.document_scanner_outlined),
               label: Text(l10n.importButton),
+            ),
+          ],
+          if (drawing > 0 || toReview > 0) ...[
+            const SizedBox(height: 8),
+            Card.filled(
+              margin: EdgeInsetsDirectional.zero,
+              child: ListTile(
+                key: IllustrationKeys.banner,
+                leading: drawing > 0
+                    ? const SizedBox.square(
+                        dimension: 24,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.palette_outlined),
+                title: Text(
+                  drawing > 0
+                      ? l10n.illustrationsBannerDrawing(drawing)
+                      : l10n.illustrationsBannerReady(toReview),
+                ),
+                trailing: toReview > 0
+                    ? Text(
+                        l10n.aiReview,
+                        style: TextStyle(color: theme.colorScheme.primary),
+                      )
+                    : null,
+                onTap: () => context.go(Routes.menuIllustrations),
+              ),
+            ),
+          ] else if (imageAccess.enabled) ...[
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              key: IllustrationKeys.open,
+              onPressed: () => context.go(Routes.menuIllustrations),
+              icon: const Icon(Icons.palette_outlined),
+              label: Text(l10n.illustrationsButton),
             ),
           ],
         ],

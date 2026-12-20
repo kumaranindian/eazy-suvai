@@ -5,7 +5,7 @@ import '../restaurant/restaurant.dart';
 
 /// The AI features (M14). Wire names match `AiFeature` in
 /// `functions/src/ai/config.ts`.
-enum AiFeature { descriptions, menuImport, chat }
+enum AiFeature { descriptions, menuImport, chat, images }
 
 /// `restaurants/{rid}.aiOverrides`: a platform admin's per-restaurant
 /// override of the plan's AI flags and daily quotas (audited). Null fields
@@ -19,6 +19,8 @@ class AiOverrides {
     this.dailyDescriptions,
     this.dailyImports,
     this.dailyChat,
+    this.images,
+    this.dailyImages,
   });
 
   factory AiOverrides.fromMap(Object? map) {
@@ -33,6 +35,8 @@ class AiOverrides {
       dailyDescriptions: quota('dailyDescriptions'),
       dailyImports: quota('dailyImports'),
       dailyChat: quota('dailyChat'),
+      images: flag('images'),
+      dailyImages: quota('dailyImages'),
     );
   }
 
@@ -43,13 +47,19 @@ class AiOverrides {
   final int? dailyImports;
   final int? dailyChat;
 
+  /// M15: dish illustrations.
+  final bool? images;
+  final int? dailyImages;
+
   bool get isEmpty =>
       descriptions == null &&
       menuImport == null &&
       chat == null &&
       dailyDescriptions == null &&
       dailyImports == null &&
-      dailyChat == null;
+      dailyChat == null &&
+      images == null &&
+      dailyImages == null;
 
   /// The map sent to `setAiOverrides`; nulls clear an override.
   Map<String, Object?> toJson() => {
@@ -59,6 +69,8 @@ class AiOverrides {
     'dailyDescriptions': dailyDescriptions,
     'dailyImports': dailyImports,
     'dailyChat': dailyChat,
+    'images': images,
+    'dailyImages': dailyImages,
   };
 
   @override
@@ -69,7 +81,9 @@ class AiOverrides {
       other.chat == chat &&
       other.dailyDescriptions == dailyDescriptions &&
       other.dailyImports == dailyImports &&
-      other.dailyChat == dailyChat;
+      other.dailyChat == dailyChat &&
+      other.images == images &&
+      other.dailyImages == dailyImages;
 
   @override
   int get hashCode => Object.hash(
@@ -79,6 +93,8 @@ class AiOverrides {
     dailyDescriptions,
     dailyImports,
     dailyChat,
+    images,
+    dailyImages,
   );
 }
 
@@ -104,6 +120,10 @@ class AiAccess {
       AiFeature.chat => AiAccess(
         enabled: o.chat ?? p.aiChat,
         dailyLimit: o.dailyChat ?? p.aiDailyChat,
+      ),
+      AiFeature.images => AiAccess(
+        enabled: o.images ?? p.aiImages,
+        dailyLimit: o.dailyImages ?? p.aiDailyImages,
       ),
     };
   }
@@ -337,13 +357,19 @@ sealed class BulkDescriptionResult {
 
   factory BulkDescriptionResult.fromJson(Map<Object?, Object?> j) {
     final count = j['count'] is int ? j['count'] as int : 0;
+    final skipped = j['skipped'] is int ? j['skipped'] as int : 0;
     return switch (j['mode']) {
       'sync' => BulkDone(
         count: count,
         succeeded: (j['succeeded'] as List?)?.length ?? 0,
         failed: (j['failed'] as List?)?.length ?? 0,
+        skipped: skipped,
       ),
-      'batch' => BulkQueued(count: count, batchId: j['batchId'] as String),
+      'batch' => BulkQueued(
+        count: count,
+        batchId: j['batchId'] as String,
+        skipped: skipped,
+      ),
       _ => const BulkNothing(),
     };
   }
@@ -358,14 +384,113 @@ class BulkDone extends BulkDescriptionResult {
     required this.count,
     required this.succeeded,
     required this.failed,
+    this.skipped = 0,
   });
   final int count;
   final int succeeded;
   final int failed;
+
+  /// Dishes left out because today's AI quota ran out.
+  final int skipped;
 }
 
 class BulkQueued extends BulkDescriptionResult {
-  const BulkQueued({required this.count, required this.batchId});
+  const BulkQueued({
+    required this.count,
+    required this.batchId,
+    this.skipped = 0,
+  });
   final int count;
   final String batchId;
+
+  /// Dishes left out because today's AI quota ran out.
+  final int skipped;
+}
+
+/// Status of a dish illustration (M15).
+enum AiImageStatus {
+  queued,
+  drawing,
+  draft,
+  approved,
+  discarded,
+  failed;
+
+  static AiImageStatus fromWire(Object? v) =>
+      AiImageStatus.values.asNameMap()[v] ?? AiImageStatus.failed;
+
+  /// Claude is still on it.
+  bool get isBusy => this == queued || this == drawing;
+}
+
+/// `restaurants/{rid}/aiImages/{iid}`: the illustration Claude drew for a
+/// dish, waiting for the owner (written only by Functions, M15). [path] is
+/// the draft PNG in Storage (owner-readable); a failed redraw keeps the
+/// earlier draft's path.
+@immutable
+class DishIllustration {
+  const DishIllustration({
+    required this.itemId,
+    required this.status,
+    this.path,
+    this.error,
+    this.generatedAt,
+    this.jobId,
+  });
+
+  factory DishIllustration.fromMap(String itemId, Map<String, dynamic> d) =>
+      DishIllustration(
+        itemId: itemId,
+        status: AiImageStatus.fromWire(d['status']),
+        path: d['path'] as String?,
+        error: d['error'] as String?,
+        generatedAt: _time(d['generatedAt']),
+        jobId: d['jobId'] as String?,
+      );
+
+  final String itemId;
+  final AiImageStatus status;
+  final String? path;
+  final String? error;
+  final DateTime? generatedAt;
+  final String? jobId;
+
+  /// A drawing the owner can approve or discard.
+  bool get canReview =>
+      path != null &&
+      (status == AiImageStatus.draft || status == AiImageStatus.failed);
+}
+
+/// `restaurants/{rid}/aiImageJobs/{id}`: progress of one "draw
+/// illustrations" request (M15).
+@immutable
+class AiImageJob {
+  const AiImageJob({
+    required this.id,
+    required this.total,
+    this.done = 0,
+    this.failed = 0,
+    this.createdAt,
+  });
+
+  factory AiImageJob.fromMap(String id, Map<String, dynamic> d) {
+    final c = d['counts'];
+    int n(String k) => c is Map && c[k] is int ? c[k] as int : 0;
+    return AiImageJob(
+      id: id,
+      total: n('total'),
+      done: n('done'),
+      failed: n('failed'),
+      createdAt: _time(d['createdAt']),
+    );
+  }
+
+  final String id;
+  final int total;
+  final int done;
+  final int failed;
+  final DateTime? createdAt;
+
+  int get finished => (done + failed).clamp(0, total);
+  bool get isRunning => finished < total;
 }

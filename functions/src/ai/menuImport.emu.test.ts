@@ -4,7 +4,7 @@ import { Timestamp } from "firebase-admin/firestore";
 import sharp from "sharp";
 
 import { appErrorCodeOf } from "../lib/errors";
-import { DIETARY_LABELS } from "../menu/seed-data";
+import { DIETARY_LABELS, ITEM_TAGS } from "../menu/seed-data";
 import { admin, resetEmulators } from "../testing/emulator";
 import type { MessagesApi } from "./claudeClient";
 import {
@@ -19,6 +19,7 @@ import {
   type ImportStore,
 } from "./menuImport";
 import type { ImportedPage } from "./prompts/menuImport";
+import type { OrganizeAnswer } from "./prompts/menuOrganize";
 
 jest.mock("firebase-functions/logger");
 
@@ -51,7 +52,7 @@ function memoryStore(): ImportStore & { files: Map<string, Buffer>; deleted: str
   };
 }
 
-function reply(page: ImportedPage): BetaMessage {
+function reply(page: ImportedPage | OrganizeAnswer): BetaMessage {
   return {
     id: "m",
     type: "message",
@@ -72,17 +73,40 @@ const PAGE: ImportedPage = {
       name: "Starters",
       description: "",
       items: [
-        { name: "Paneer Tikka", description: "Cottage cheese, tandoor", price: "249", variants: [], dietary: "veg", confidence: "high" },
-        { name: "Chicken 65", description: "", price: "279", variants: [], dietary: "nonVeg", confidence: "high" },
+        { name: "Paneer Tikka", description: "Cottage cheese, tandoor", price: "249", variants: [], marks: [], dietary: "veg", confidence: "high" },
+        { name: "Chicken 65", description: "", price: "279", variants: [], marks: [], dietary: "nonVeg", confidence: "high" },
       ],
     },
     {
       name: "Biryani",
       description: "",
-      items: [{ name: "Chicken Biryani", description: "", price: "", variants: [{ label: "Half", price: "180" }, { label: "Full", price: "320" }], dietary: "unknown", confidence: "medium" }],
+      items: [{ name: "Chicken Biryani", description: "", price: "", variants: [{ label: "Half", price: "180", dietary: "unknown" }, { label: "Full", price: "320", dietary: "unknown" }], marks: [], dietary: "unknown", confidence: "medium" }],
     },
   ],
 };
+
+/** The organise call (M15) is the one whose system prompt starts "You organise". */
+const isOrganize = (p: unknown) => JSON.stringify((p as { system: unknown }).system).includes("You organise");
+
+const ORGANIZED: OrganizeAnswer = {
+  categories: [
+    { name: "Starters", existingRef: "e0", dishRefs: ["c0i0", "c0i1"] },
+    { name: "Biryani & Rice", existingRef: "", dishRefs: ["c1i0", "c1i1"] },
+  ],
+  dishTags: [
+    { ref: "c0i1", tags: ["Spicy"] },
+    { ref: "c1i1", tags: ["Family pack", "chefs special"] },
+  ],
+};
+
+/** Pages get PAGE, the organise call gets `organized` (null: an invalid answer). */
+const menuApi = (organized: OrganizeAnswer | null = ORGANIZED, sent: unknown[] = []): MessagesApi => ({
+  async create(p) {
+    sent.push(p);
+    if (isOrganize(p)) return reply(organized ?? ({ bad: true } as never));
+    return reply(PAGE);
+  },
+});
 
 let store: ReturnType<typeof memoryStore>;
 let jpeg: Buffer;
@@ -114,6 +138,7 @@ beforeEach(async () => {
     db.doc(`restaurants/${RID}/categories/c1`).set({ name: "Starters", sequence: 1000, active: true, deletedAt: null }),
     db.doc(`restaurants/${RID}/items/i1`).set({ name: "Paneer tikka", categoryId: "c1", sequence: 1000, deletedAt: null }),
     ...DIETARY_LABELS.map(({ id, ...d }) => db.doc(`dietaryLabels/${id}`).set(d)),
+    ...ITEM_TAGS.map(({ id, ...d }) => db.doc(`itemTags/${id}`).set(d)),
   ]);
 });
 
@@ -158,9 +183,10 @@ describe("start and process", () => {
     expect(await codeOf(startMenuImport(db, owner("u2", OTHER), { restaurantId: RID }))).toBe("permission-denied");
     await db.doc(`restaurants/${RID}`).update({ aiOverrides: { dailyImports: 1 } });
     await queued();
-    const { importId } = await startMenuImport(db, owner(), { restaurantId: RID });
+    const { importId } = await startMenuImport(db, owner(), { restaurantId: RID }, { clock: () => NOW });
     store.files.set(importPrefix(RID, importId) + "p.jpg", jpeg);
-    expect(await codeOf(processMenuImport(db, owner(), { restaurantId: RID, importId, files: ["p.jpg"] }, { store }))).toBe("ai-quota-reached");
+    // Same clock as `queued()`, so both count against the same day.
+    expect(await codeOf(processMenuImport(db, owner(), { restaurantId: RID, importId, files: ["p.jpg"] }, { store, clock: () => NOW }))).toBe("ai-quota-reached");
     expect((await importDoc(importId).get()).get("status")).toBe("uploading");
   });
 });
@@ -169,7 +195,8 @@ describe("runMenuImport", () => {
   it("reads the page into a review list with labels, prices and existing matches", async () => {
     const id = await queued();
     const sent: unknown[] = [];
-    const api: MessagesApi = { async create(p) { sent.push(p); return reply(PAGE); } };
+    // The organise answer is invalid here: the printed grouping stays (M15).
+    const api = menuApi(null, sent);
     expect(await runMenuImport(db, importDoc(id), deps(api))).toBe("ready_for_review");
 
     const doc = (await importDoc(id).get()).data()!;
@@ -182,6 +209,10 @@ describe("runMenuImport", () => {
       ["Chicken Biryani (Full)", 32000, null],
     ]);
     expect(doc.result.currency).toBe("INR");
+    expect(doc.result).toMatchObject({ organized: false, tags: [] });
+    // Live progress: every page counted, last stage the organise step.
+    expect(doc.progress).toEqual({ stage: "organizing", pagesTotal: 1, pagesDone: 1 });
+    expect(doc.result.warnings).toContain("organize-failed");
 
     // The photo went as a 2048 px JPEG, never the 4000 px original.
     const block = (sent[0] as { messages: { content: { type: string; source: { data: string; media_type: string } }[] }[] }).messages[0].content[0];
@@ -189,9 +220,36 @@ describe("runMenuImport", () => {
     const sentMeta = await sharp(Buffer.from(block.source.data, "base64")).metadata();
     expect([sentMeta.format, sentMeta.height]).toEqual(["jpeg", 2048]);
 
-    // A second trigger does nothing.
+    // A second trigger does nothing. (One page call, then the organise call and its validation retry.)
+    const calls = sent.length;
+    expect(sent.filter((x) => !isOrganize(x))).toHaveLength(1);
     expect(await runMenuImport(db, importDoc(id), deps(api))).toBeNull();
-    expect(sent).toHaveLength(1);
+    expect(sent).toHaveLength(calls);
+  });
+
+  it("organises the dishes into categories and proposes tags (M15)", async () => {
+    const id = await queued();
+    const sent: unknown[] = [];
+    expect(await runMenuImport(db, importDoc(id), deps(menuApi(ORGANIZED, sent)))).toBe("ready_for_review");
+    const doc = (await importDoc(id).get()).data()!;
+    expect(doc.result.organized).toBe(true);
+    expect(doc.organizePromptVersion).toMatch(/^organize-/);
+    expect(doc.result.categories.map((c: { name: string; existingCategoryId: string | null; items: unknown[] }) => [c.name, c.existingCategoryId, c.items.length])).toEqual([
+      ["Starters", "c1", 2],
+      ["Biryani & Rice", null, 2],
+    ]);
+    expect(doc.result.tags).toEqual([
+      { key: "t0", name: "Spicy", existingTagId: "spicy", platform: true },
+      { key: "t1", name: "Family pack", existingTagId: null, platform: false },
+      { key: "t2", name: "Chef's special", existingTagId: "chefs-special", platform: true },
+    ]);
+    expect(doc.result.categories[1].items[1]).toMatchObject({ name: "Chicken Biryani (Full)", tagKeys: ["t1", "t2"] });
+    // The organise call saw the dishes and the restaurant's categories, never prices.
+    const call = sent.find(isOrganize) as { messages: { content: { text: string }[] }[] };
+    const text = call.messages[0].content[0].text;
+    expect(text).toContain("Paneer Tikka");
+    expect(text).toContain('"existingCategories":[{"ref":"e0","name":"Starters"}]');
+    expect(text).not.toContain("24900");
   });
 
   it("fails and gives the quota back when nothing could be read", async () => {
@@ -213,9 +271,50 @@ describe("runMenuImport", () => {
 describe("commit and discard", () => {
   async function ready(): Promise<string> {
     const id = await queued();
-    await runMenuImport(db, importDoc(id), deps({ async create() { return reply(PAGE); } }));
+    await runMenuImport(db, importDoc(id), deps(menuApi()));
     return id;
   }
+
+  it("creates the confirmed tags and tags the dishes (M15)", async () => {
+    const id = await ready();
+    await db.doc(`restaurants/${RID}/tags/own1`).set({ name: "Family Pack", nameKey: "familypack", color: "#1565C0", sequence: 1000, deletedAt: null });
+    const res = await commitMenuImport(db, owner(), {
+      restaurantId: RID,
+      importId: id,
+      tags: [
+        { key: "t0", name: "Spicy", existingTagId: "spicy" },
+        { key: "t1", name: "family pack" },
+        { key: "t2", name: "Jain" },
+        { key: "t3", name: "Unused" },
+      ],
+      categories: [
+        { name: "Starters", existingCategoryId: "c1", items: [{ name: "Chicken 65", priceMinor: 27900, dietaryLabelId: "non-vegetarian", tagKeys: ["t0"] }] },
+        { name: "Biryani", items: [{ name: "Veg Biryani", priceMinor: 20000, dietaryLabelId: "vegetarian", tagKeys: ["t1", "t2", "t0"] }] },
+      ],
+    }, { clock: () => NOW });
+    // "family pack" reuses the restaurant's tag; only "Jain" is new; "Unused" is not created.
+    expect(res.tagIds).toHaveLength(1);
+    const jain = (await db.doc(`restaurants/${RID}/tags/${res.tagIds[0]}`).get()).data();
+    expect(jain).toMatchObject({ name: "Jain", nameKey: "jain", sequence: 2000, deletedAt: null, importId: id });
+    expect(jain?.color).toMatch(/^#[0-9A-F]{6}$/);
+    const items = await Promise.all(res.itemIds.map((i) => db.doc(`restaurants/${RID}/items/${i}`).get()));
+    expect(items[0].get("tagIds")).toEqual(["spicy"]);
+    expect(items[1].get("tagIds")).toEqual(["own1", res.tagIds[0], "spicy"]);
+    expect((await importDoc(id).get()).get("created")).toEqual({ categories: 1, items: 2, tags: 1 });
+    expect((await db.collection(`restaurants/${RID}/tags`).get()).size).toBe(2);
+  });
+
+  it("refuses unknown tag keys, unknown tag ids and more than 30 restaurant tags (M15)", async () => {
+    const id = await ready();
+    const base = { restaurantId: RID, importId: id };
+    const cat = (tagKeys: string[]) => [{ name: "New", items: [{ name: "Dish", priceMinor: 100, dietaryLabelId: "vegan", tagKeys }] }];
+    expect(await codeOf(commitMenuImport(db, owner(), { ...base, tags: [], categories: cat(["t9"]) }))).toBe("invalid-input");
+    expect(await codeOf(commitMenuImport(db, owner(), { ...base, tags: [{ key: "t0", name: "X", existingTagId: "made-up" }], categories: cat(["t0"]) }))).toBe("invalid-input");
+    await Promise.all(Array.from({ length: 30 }, (_, n) => db.doc(`restaurants/${RID}/tags/x${n}`).set({ name: `T${n}`, nameKey: `t${n}`, deletedAt: null })));
+    expect(await codeOf(commitMenuImport(db, owner(), { ...base, tags: [{ key: "t0", name: "Brand new" }], categories: cat(["t0"]) }))).toBe("limit-reached");
+    expect((await importDoc(id).get()).get("status")).toBe("ready_for_review");
+  });
+
 
   it("writes reviewed dishes: into the existing category, and a new inactive one", async () => {
     const id = await ready();
@@ -292,6 +391,7 @@ describe("menu import refusals", () => {
       },
     };
     expect(await runMenuImport(db, importDoc(id), deps(api))).toBe("ready_for_review");
-    expect(n).toBe(2);
+    // The page (429, then OK), then the organise call and its validation retry.
+    expect(n).toBe(4);
   });
 });

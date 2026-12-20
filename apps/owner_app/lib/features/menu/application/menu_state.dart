@@ -123,13 +123,26 @@ final dietaryLabelsProvider = StreamProvider<List<MenuLabel>>(
       .map((l) => [...l]..sort((a, b) => a.sort.compareTo(b.sort))),
 );
 
-/// Platform item tags, in sort order (FR-033).
-final itemTagsProvider = StreamProvider<List<MenuLabel>>(
-  (ref) => ref
-      .watch(menuRepositoryProvider)
-      .watchLabels(MenuLabelKind.tag)
-      .map((l) => [...l]..sort((a, b) => a.sort.compareTo(b.sort))),
+final _platformTagsProvider = StreamProvider<List<MenuLabel>>(
+  (ref) => ref.watch(menuRepositoryProvider).watchLabels(MenuLabelKind.tag),
 );
+
+final _restaurantTagsProvider = StreamProvider<List<MenuLabel>>((ref) {
+  final rid = ref.watch(currentRestaurantIdProvider);
+  if (rid == null) return Stream.value(const []);
+  return ref.watch(menuRepositoryProvider).watchRestaurantTags(rid);
+});
+
+/// Item tags in sort order: the platform's (FR-033), then the restaurant's
+/// own (M15). Item `tagIds` mix both. Loading until the platform tags are in.
+final itemTagsProvider = Provider<AsyncValue<List<MenuLabel>>>((ref) {
+  final own = ref.watch(_restaurantTagsProvider).value ?? const <MenuLabel>[];
+  return ref
+      .watch(_platformTagsProvider)
+      .whenData(
+        (p) => [...p, ...own]..sort((a, b) => a.sort.compareTo(b.sort)),
+      );
+});
 
 /// Changes shown before Firestore confirms them (optimistic UI): item
 /// availability and the order of categories and items. Cleared when the

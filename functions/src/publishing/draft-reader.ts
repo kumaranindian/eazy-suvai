@@ -10,6 +10,7 @@ import { getStorage } from "firebase-admin/storage";
 import { logger } from "firebase-functions/v2";
 
 import { getPlanFeatures, type PlanFeatures } from "../lib/plan-limits";
+import { liveTagMap } from "../menu/tags";
 import { imagePathsOf, type DocEntry, type DraftInput, type DraftSource, type MenuSnapshot } from "./snapshot";
 
 type Data = Record<string, unknown>;
@@ -95,12 +96,13 @@ export async function loadDraft(db: Firestore, rid: string, tx?: Transaction): P
   const planId = typeof restaurant.planId === "string" ? restaurant.planId : "free";
   const published = typeof restaurant.publishedVersion === "number" ? restaurant.publishedVersion : null;
 
-  const [categories, items, translations, labels, tags, theme, limits, current] = await Promise.all([
+  const [categories, items, translations, labels, tags, ownTags, theme, limits, current] = await Promise.all([
     read.query(root.collection("categories")),
     read.query(root.collection("items")),
     read.query(root.collection("translations")),
     read.query(db.collection("dietaryLabels")),
     read.query(db.collection("itemTags")),
+    read.query(root.collection("tags")),
     themeId ? read.get(db.doc(`themes/${themeId}`)) : Promise.resolve(null),
     getPlanFeatures(async (path) => dataOf(await read.get(db.doc(path))), planId),
     published === null ? Promise.resolve(null) : loadVersion(db, read, rid, published),
@@ -112,7 +114,8 @@ export async function loadDraft(db: Firestore, rid: string, tx?: Transaction): P
       categories: entries(categories),
       items: entries(items),
       labels: byId(labels),
-      tags: byId(tags),
+      // Platform tags and the restaurant's own live tags (M15).
+      tags: { ...byId(tags), ...liveTagMap(ownTags.docs.map((d) => ({ id: d.id, data: d.data() as Data }))) },
       themeTokens: theme ? (dataOf(theme)?.tokens ?? null) : null,
       translations: byId(translations),
     },

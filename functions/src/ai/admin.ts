@@ -37,9 +37,11 @@ export const aiOverridesSchema = z
     descriptions: flag.optional(),
     menuImport: flag.optional(),
     chat: flag.optional(),
+    images: flag.optional(),
     dailyDescriptions: quota(100_000).optional(),
     dailyImports: quota(1_000).optional(),
     dailyChat: quota(1_000_000).optional(),
+    dailyImages: quota(10_000).optional(),
   })
   .strict();
 
@@ -55,6 +57,7 @@ const PLAN_KEYS: Readonly<Record<AiFeature, { flag: string; quota: string; overr
   descriptions: { flag: "aiDescriptions", quota: "aiDailyDescriptions", override: "descriptions", overrideQuota: "dailyDescriptions" },
   menuImport: { flag: "aiMenuImport", quota: "aiDailyImports", override: "menuImport", overrideQuota: "dailyImports" },
   chat: { flag: "aiChat", quota: "aiDailyChat", override: "chat", overrideQuota: "dailyChat" },
+  images: { flag: "aiImages", quota: "aiDailyImages", override: "images", overrideQuota: "dailyImages" },
 };
 
 function asMap(v: unknown): Data {

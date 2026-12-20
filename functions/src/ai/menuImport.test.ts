@@ -14,6 +14,7 @@ const item = (name: string, price = "100", extra: Partial<ImportedItem> = {}): I
   description: "",
   price,
   variants: [],
+  marks: [],
   dietary: "veg",
   confidence: "high",
   ...extra,
@@ -86,7 +87,13 @@ describe("mergePages", () => {
             name: "Biryani",
             description: "",
             items: [
-              item("Chicken Biryani", "", { variants: [{ label: "Half", price: "180" }, { label: "Full", price: "320" }] }),
+              item("Chicken Biryani", "", {
+                dietary: "nonVeg",
+                variants: [
+                  { label: "Half", price: "180", dietary: "unknown" },
+                  { label: "Full", price: "320", dietary: "unknown" },
+                ],
+              }),
               item("chicken  biryani (half)", "180"),
               item("Mutton Biryani", "380"),
               item("Mutton Biryani", "420"),
@@ -102,6 +109,54 @@ describe("mergePages", () => {
       ["Mutton Biryani", 38000],
       ["Mutton Biryani", 42000],
     ]);
+    // Size variants keep the dish's mark and share a group.
+    const [half, full, single] = r.categories[0].items;
+    expect([half.dietaryLabelId, full.dietaryLabelId]).toEqual(["non-vegetarian", "non-vegetarian"]);
+    expect(half.group).not.toBeNull();
+    expect(full.group).toBe(half.group);
+    expect([half.variant, full.variant, single.variant]).toEqual(["Half", "Full", ""]);
+    expect(single.group).toBeNull();
+  });
+
+  it("splits veg and non-veg versions of one dish into two dishes with their own price and mark", () => {
+    const r = mergePages(
+      [
+        page([
+          {
+            name: "Rice",
+            description: "",
+            items: [
+              item("Fried Rice", "", {
+                dietary: "unknown",
+                variants: [
+                  { label: "Veg", price: "120", dietary: "veg" },
+                  { label: "Egg", price: "135", dietary: "egg" },
+                  { label: "Chicken", price: "150", dietary: "nonVeg" },
+                ],
+              }),
+              item("Noodles", "", {
+                dietary: "unknown",
+                variants: [
+                  { label: "Veg", price: "110", dietary: "veg" },
+                  { label: "Chicken", price: "140", dietary: "nonVeg" },
+                ],
+              }),
+            ],
+          },
+        ]),
+      ],
+      ctx(),
+    );
+    const items = r.categories[0].items;
+    expect(items.map((i) => [i.name, i.priceMinor, i.dietaryLabelId])).toEqual([
+      ["Fried Rice (Veg)", 12000, "vegetarian"],
+      ["Fried Rice (Egg)", 13500, "contains-egg"],
+      ["Fried Rice (Chicken)", 15000, "non-vegetarian"],
+      ["Noodles (Veg)", 11000, "vegetarian"],
+      ["Noodles (Chicken)", 14000, "non-vegetarian"],
+    ]);
+    expect(new Set(items.slice(0, 3).map((i) => i.group)).size).toBe(1);
+    expect(items[3].group).not.toBe(items[0].group);
   });
 
   it("marks dishes and categories already on the menu", () => {

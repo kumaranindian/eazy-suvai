@@ -16,9 +16,9 @@ export function aiEnforceAppCheck(env: NodeJS.ProcessEnv = process.env): boolean
   return env.ENFORCE_APP_CHECK === "true" || env.AI_ENFORCE_APP_CHECK === "true";
 }
 
-export type AiFeature = "descriptions" | "menuImport" | "chat";
+export type AiFeature = "descriptions" | "menuImport" | "chat" | "images";
 
-export const AI_FEATURES: readonly AiFeature[] = ["descriptions", "menuImport", "chat"];
+export const AI_FEATURES: readonly AiFeature[] = ["descriptions", "menuImport", "chat", "images"];
 
 /**
  * Which model class a call needs. `quality` writes and reads images
@@ -72,6 +72,10 @@ export const TIMEOUT_MS = {
   chat: 20_000,
   /** Menu photo extraction: one page per call. */
   vision: 120_000,
+  /** Organising an import (M15): one call over every dish. */
+  organize: 120_000,
+  /** One illustration (M15). */
+  illustration: 120_000,
 } as const;
 
 /**
@@ -82,6 +86,10 @@ export const MAX_TOKENS = {
   descriptions: 2_000,
   chat: 1_200,
   menuPage: 16_000,
+  /** Organising a whole import (M15): up to 500 dish refs and their tags. */
+  menuOrganize: 24_000,
+  /** One SVG illustration (M15), thinking included. */
+  illustration: 12_000,
 } as const;
 
 /**
@@ -106,6 +114,8 @@ export const DEFAULT_DAILY_QUOTAS: Readonly<Record<AiFeature, number>> = {
   descriptions: 100,
   menuImport: 5,
   chat: 500,
+  /** M15: dish illustrations, per dish. */
+  images: 50,
 };
 
 /** Customer chat abuse limits (Feature 2). */

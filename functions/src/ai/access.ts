@@ -20,6 +20,7 @@ const FIELDS: Readonly<Record<AiFeature, { flag: string; quota: string; override
   descriptions: { flag: "aiDescriptions", quota: "aiDailyDescriptions", override: "descriptions", overrideQuota: "dailyDescriptions" },
   menuImport: { flag: "aiMenuImport", quota: "aiDailyImports", override: "menuImport", overrideQuota: "dailyImports" },
   chat: { flag: "aiChat", quota: "aiDailyChat", override: "chat", overrideQuota: "dailyChat" },
+  images: { flag: "aiImages", quota: "aiDailyImages", override: "images", overrideQuota: "dailyImages" },
 };
 
 export interface AiAccess {

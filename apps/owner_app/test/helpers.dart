@@ -11,6 +11,7 @@ import 'package:go_router/go_router.dart';
 import 'package:owner_app/app.dart';
 import 'package:owner_app/features/account/data/account_notices.dart';
 import 'package:owner_app/features/ai/data/ai_repository.dart';
+import 'package:owner_app/features/ai/data/illustration_repository.dart';
 import 'package:owner_app/features/ai/data/menu_import_repository.dart';
 import 'package:owner_app/features/account/data/account_repository.dart';
 import 'package:owner_app/features/analytics/data/analytics_repository.dart';
@@ -28,6 +29,7 @@ import 'package:owner_app/router/app_router.dart';
 
 import 'fake_ai.dart';
 import 'fake_analytics.dart';
+import 'fake_illustrations.dart';
 import 'fake_menu_import.dart';
 import 'fake_menu.dart';
 import 'fake_plan.dart';
@@ -297,6 +299,7 @@ Future<TestApp> pumpOwnerApp(
   FakeAiRepository? ai,
   FakeMenuImportRepository? imports,
   FakeMenuImportFilePicker? importPicker,
+  FakeIllustrationRepository? illustrations,
   List<Override> overrides = const [],
 }) async {
   await setWidth(tester, width, height: height);
@@ -351,6 +354,10 @@ Future<TestApp> pumpOwnerApp(
         ),
         menuImportFilePickerProvider.overrideWithValue(
           importPicker ?? FakeMenuImportFilePicker(),
+        ),
+        // M15: dish illustrations in memory.
+        illustrationRepositoryProvider.overrideWithValue(
+          illustrations ?? FakeIllustrationRepository(),
         ),
         qrPdfViewBuilderProvider.overrideWithValue(
           (pdf) => Text('PDF ${pdf.length} bytes'),

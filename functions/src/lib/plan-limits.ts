@@ -102,16 +102,19 @@ export interface PlanFeatures extends PlanLimits {
   aiMenuImport: boolean;
   /** M14: "Help me choose" chat on the public menu (Feature 2). */
   aiChat: boolean;
-  /** M14: daily quotas per restaurant. */
+  /** M15: dish illustrations drawn by Claude. */
+  aiImages: boolean;
+  /** M14: daily quotas per restaurant (M15: aiDailyImages, in dishes). */
   aiDailyDescriptions: number;
   aiDailyImports: number;
   aiDailyChat: number;
+  aiDailyImages: number;
 }
 
 /** M14 defaults (agreed 2026-11-28): AI is a Pro feature. */
-const AI_OFF = { aiDescriptions: false, aiMenuImport: false, aiChat: false } as const;
-const AI_ON = { aiDescriptions: true, aiMenuImport: true, aiChat: true } as const;
-const AI_QUOTAS = { aiDailyDescriptions: 100, aiDailyImports: 5, aiDailyChat: 500 } as const;
+const AI_OFF = { aiDescriptions: false, aiMenuImport: false, aiChat: false, aiImages: false } as const;
+const AI_ON = { aiDescriptions: true, aiMenuImport: true, aiChat: true, aiImages: true } as const;
+const AI_QUOTAS = { aiDailyDescriptions: 100, aiDailyImports: 5, aiDailyChat: 500, aiDailyImages: 50 } as const;
 
 /** FRD §4.11 MVP plans. Categories "unlimited" is stored as 10000 in the seed. */
 export const DEFAULT_PLAN_FEATURES: Readonly<Record<string, PlanFeatures>> = {
@@ -168,9 +171,11 @@ export function planFeaturesFrom(planId: string, data: Record<string, unknown> |
     aiDescriptions: boolOf(l.aiDescriptions, fallback.aiDescriptions),
     aiMenuImport: boolOf(l.aiMenuImport, fallback.aiMenuImport),
     aiChat: boolOf(l.aiChat, fallback.aiChat),
+    aiImages: boolOf(l.aiImages, fallback.aiImages),
     aiDailyDescriptions: intOf(l.aiDailyDescriptions, fallback.aiDailyDescriptions, 0, 100_000),
     aiDailyImports: intOf(l.aiDailyImports, fallback.aiDailyImports, 0, 1_000),
     aiDailyChat: intOf(l.aiDailyChat, fallback.aiDailyChat, 0, 1_000_000),
+    aiDailyImages: intOf(l.aiDailyImages, fallback.aiDailyImages, 0, 10_000),
   };
 }
 
@@ -195,8 +200,10 @@ export function restaurantPlanFeatures(f: PlanFeatures): Record<string, unknown>
     aiDescriptions: f.aiDescriptions,
     aiMenuImport: f.aiMenuImport,
     aiChat: f.aiChat,
+    aiImages: f.aiImages,
     aiDailyDescriptions: f.aiDailyDescriptions,
     aiDailyImports: f.aiDailyImports,
     aiDailyChat: f.aiDailyChat,
+    aiDailyImages: f.aiDailyImages,
   };
 }

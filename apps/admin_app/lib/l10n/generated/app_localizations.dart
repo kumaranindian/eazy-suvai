@@ -1600,6 +1600,12 @@ abstract class AppLocalizations {
   /// **'Help me choose (chat)'**
   String get aiFeatureChat;
 
+  /// AI feature name (M15).
+  ///
+  /// In en, this message translates to:
+  /// **'Dish illustrations'**
+  String get aiFeatureImages;
+
   /// Restaurant detail card (M14).
   ///
   /// In en, this message translates to:
@@ -1708,6 +1714,12 @@ abstract class AppLocalizations {
   /// **'Help me choose (AI chat)'**
   String get fieldAiChat;
 
+  /// Plan editor switch (M15).
+  ///
+  /// In en, this message translates to:
+  /// **'AI dish illustrations'**
+  String get fieldAiImages;
+
   /// Plan editor quota.
   ///
   /// In en, this message translates to:
@@ -1725,6 +1737,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'AI chat messages per day'**
   String get fieldAiDailyChat;
+
+  /// Plan editor quota (M15).
+  ///
+  /// In en, this message translates to:
+  /// **'AI dish illustrations per day'**
+  String get fieldAiDailyImages;
 
   /// AI usage page title.
   ///

@@ -21,6 +21,9 @@ class FakeMenuImportRepository implements MenuImportRepository {
   final uploads = <String>[];
   final processed = <List<String>>[];
   final commits = <List<CommitCategory>>[];
+
+  /// The tags sent with each commit (M15).
+  final commitTags = <List<ImportedTag>>[];
   final discarded = <String>[];
   Object? nextError;
   var _n = 0;
@@ -108,10 +111,12 @@ class FakeMenuImportRepository implements MenuImportRepository {
   Future<List<String>> commit(
     String restaurantId,
     String importId,
-    List<CommitCategory> categories,
-  ) async {
+    List<CommitCategory> categories, {
+    List<ImportedTag> tags = const [],
+  }) async {
     _maybeThrow();
     commits.add(categories);
+    commitTags.add(tags);
     final ids = [
       for (final (ci, c) in categories.indexed)
         for (var i = 0; i < c.dishes.length; i++) 'new_${ci}_$i',
