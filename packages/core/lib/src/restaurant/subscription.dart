@@ -21,6 +21,8 @@ class PlanFeatures {
     this.aiDailyDescriptions = 100,
     this.aiDailyImports = 5,
     this.aiDailyChat = 500,
+    this.aiImages = false,
+    this.aiDailyImages = 50,
   });
 
   factory PlanFeatures.fromMap(Object? map, {String planId = 'free'}) {
@@ -56,6 +58,8 @@ class PlanFeatures {
       ),
       aiDailyImports: quota(map['aiDailyImports'], fallback.aiDailyImports),
       aiDailyChat: quota(map['aiDailyChat'], fallback.aiDailyChat),
+      aiImages: flag(map['aiImages'], fallback.aiImages),
+      aiDailyImages: quota(map['aiDailyImages'], fallback.aiDailyImages),
     );
   }
 
@@ -70,6 +74,7 @@ class PlanFeatures {
     aiDescriptions: true,
     aiMenuImport: true,
     aiChat: true,
+    aiImages: true,
   );
 
   /// Null = unlimited.
@@ -87,6 +92,10 @@ class PlanFeatures {
   final int aiDailyDescriptions;
   final int aiDailyImports;
   final int aiDailyChat;
+
+  /// M15: dish illustrations drawn by Claude, and the daily quota in dishes.
+  final bool aiImages;
+  final int aiDailyImages;
 }
 
 enum SubscriptionStatus {

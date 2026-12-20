@@ -145,6 +145,8 @@ class _PlanEditorState extends ConsumerState<PlanEditor> {
   late bool _aiDescriptions = _limits['aiDescriptions'] == true;
   late bool _aiMenuImport = _limits['aiMenuImport'] == true;
   late bool _aiChat = _limits['aiChat'] == true;
+  // M15: dish illustrations.
+  late bool _aiImages = _limits['aiImages'] == true;
   late final _aiDailyDescriptions = TextEditingController(
     text: '${_limits['aiDailyDescriptions'] ?? 100}',
   );
@@ -153,6 +155,9 @@ class _PlanEditorState extends ConsumerState<PlanEditor> {
   );
   late final _aiDailyChat = TextEditingController(
     text: '${_limits['aiDailyChat'] ?? 500}',
+  );
+  late final _aiDailyImages = TextEditingController(
+    text: '${_limits['aiDailyImages'] ?? 50}',
   );
   bool _apply = false;
   bool _saving = false;
@@ -177,6 +182,7 @@ class _PlanEditorState extends ConsumerState<PlanEditor> {
       _aiDailyDescriptions,
       _aiDailyImports,
       _aiDailyChat,
+      _aiDailyImages,
     ]) {
       c.dispose();
     }
@@ -235,6 +241,8 @@ class _PlanEditorState extends ConsumerState<PlanEditor> {
               int.tryParse(_aiDailyDescriptions.text.trim()) ?? 0,
           'aiDailyImports': int.tryParse(_aiDailyImports.text.trim()) ?? 0,
           'aiDailyChat': int.tryParse(_aiDailyChat.text.trim()) ?? 0,
+          'aiImages': _aiImages,
+          'aiDailyImages': int.tryParse(_aiDailyImages.text.trim()) ?? 0,
         },
         'applyToSubscribers': _apply,
       });
@@ -335,6 +343,13 @@ class _PlanEditorState extends ConsumerState<PlanEditor> {
                 title: Text(l10n.fieldAiChat),
               ),
               number('aiDailyChat', l10n.fieldAiDailyChat, _aiDailyChat),
+              SwitchListTile(
+                key: CatalogKeys.field('aiImages'),
+                value: _aiImages,
+                onChanged: (v) => setState(() => _aiImages = v),
+                title: Text(l10n.fieldAiImages),
+              ),
+              number('aiDailyImages', l10n.fieldAiDailyImages, _aiDailyImages),
               SwitchListTile(
                 value: _active,
                 onChanged: (v) => setState(() => _active = v),

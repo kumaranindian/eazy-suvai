@@ -9,6 +9,7 @@ import '../../restaurant/data/restaurant_repository.dart';
 import '../application/menu_state.dart';
 import '../data/menu_repository.dart';
 import 'menu_actions.dart';
+import 'tag_dialog.dart';
 
 /// Keys used by tests.
 abstract final class ItemEditorKeys {
@@ -16,6 +17,7 @@ abstract final class ItemEditorKeys {
   static const category = ValueKey('item.category');
   static const price = ValueKey('item.price');
   static const description = ValueKey('item.description');
+  static const newTag = ValueKey('item.newTag');
   static const available = ValueKey('item.available');
   static const featured = ValueKey('item.featured');
   static const save = ValueKey('item.save');
@@ -179,6 +181,23 @@ class _ItemEditorState extends ConsumerState<ItemEditor> {
       }
     });
     setState(() {});
+  }
+
+  bool _creatingTag = false;
+
+  /// Creates a restaurant tag (M15) and selects it.
+  Future<void> _newTag() async {
+    final rid = ref.read(currentRestaurantIdProvider);
+    final name = await showNewTagDialog(context);
+    if (rid == null || name == null || !mounted) return;
+    setState(() => _creatingTag = true);
+    String? id;
+    await runMenuAction(context, () async {
+      id = await ref.read(menuRepositoryProvider).createTag(rid, name);
+    });
+    if (!mounted) return;
+    setState(() => _creatingTag = false);
+    if (id case final id?) _update(() => _tags.add(id));
   }
 
   void _update(VoidCallback fn) {
@@ -431,37 +450,41 @@ class _ItemEditorState extends ConsumerState<ItemEditor> {
           ],
         ),
       ),
-      if (tagOptions.isNotEmpty)
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Semantics(
-              header: true,
-              child: Text(
-                l10n.menuFieldTags,
-                style: theme.textTheme.titleSmall,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final tag in tagOptions)
-                  FilterChip(
-                    key: ItemEditorKeys.tag(tag.id),
-                    avatar: MenuLabelIcon(label: tag),
-                    showCheckmark: false,
-                    label: Text(tag.name),
-                    selected: _tags.contains(tag.id),
-                    onSelected: (v) => _update(
-                      () => v ? _tags.add(tag.id) : _tags.remove(tag.id),
-                    ),
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(l10n.menuFieldTags, style: theme.textTheme.titleSmall),
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final tag in tagOptions)
+                FilterChip(
+                  key: ItemEditorKeys.tag(tag.id),
+                  avatar: MenuLabelIcon(label: tag),
+                  showCheckmark: false,
+                  label: Text(tag.name),
+                  selected: _tags.contains(tag.id),
+                  onSelected: (v) => _update(
+                    () => v ? _tags.add(tag.id) : _tags.remove(tag.id),
                   ),
-              ],
-            ),
-          ],
-        ),
+                ),
+              // M15: the restaurant's own tags.
+              if (_tags.length < MenuLimits.maxTags)
+                ActionChip(
+                  key: ItemEditorKeys.newTag,
+                  avatar: const Icon(Icons.add, size: 18),
+                  label: Text(l10n.tagNew),
+                  onPressed: _creatingTag ? null : _newTag,
+                ),
+            ],
+          ),
+        ],
+      ),
       TextFormField(
         key: ItemEditorKeys.description,
         controller: _description,

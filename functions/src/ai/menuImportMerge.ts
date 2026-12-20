@@ -53,6 +53,27 @@ export interface ReviewItem {
   page: number;
   /** A live dish with the same name already on the menu. */
   duplicateOfItemId: string | null;
+  /** Labels printed next to the dish (M15), for the organise step. */
+  marks: string[];
+  /** Keys into `ImportResult.tags` (M15). */
+  tagKeys: string[];
+  /**
+   * Rows made from the variants of one printed dish (Half/Full, Veg/Chicken)
+   * share a group key; null for a dish without variants.
+   */
+  group: string | null;
+  /** The variant label ("Veg", "Half"), or empty. */
+  variant: string;
+}
+
+/** A tag the import proposes (M15): an existing platform or restaurant tag, or a new restaurant tag. */
+export interface ReviewTag {
+  key: string;
+  name: string;
+  /** Null for a new restaurant tag, created only when the owner confirms. */
+  existingTagId: string | null;
+  /** True for a platform tag (`itemTags`). */
+  platform: boolean;
 }
 
 export interface ReviewCategory {
@@ -66,6 +87,10 @@ export interface ReviewCategory {
 
 export interface ImportResult {
   categories: ReviewCategory[];
+  /** Tags used by `items[].tagKeys` (M15; empty before the organise step). */
+  tags: ReviewTag[];
+  /** True when the organise step regrouped the dishes (M15). */
+  organized: boolean;
   /** Currency symbols or codes printed on the pages. */
   detectedCurrency: string;
   warnings: string[];
@@ -92,7 +117,8 @@ function cut(text: string, max: number): string {
  *   one category; dishes before any heading on a page continue the last
  *   category of the page before, or go to `untitledCategory`;
  * - each variant becomes its own dish, "Name (Half)" (Phase 2 has real
- *   variants);
+ *   variants), with its own dietary mark when it has one, so veg and
+ *   non-veg versions of a dish become two dishes with their own prices;
  * - the same dish at the same price is kept once;
  * - dishes and categories already on the menu are matched by name: the
  *   dish is marked a duplicate, the category is reused;
@@ -112,6 +138,7 @@ export function mergePages(pages: (ImportedPage | null)[], ctx: MergeContext): I
   const existingItems = new Map(ctx.existingItems.map((i) => [nameKey(i.name), i.id]));
   const currencies = new Set<string>();
   let itemCount = 0;
+  let groupCount = 0;
   let last: ReviewCategory | null = null;
 
   const categoryFor = (rawName: string, description: string): ReviewCategory | null => {
@@ -153,9 +180,17 @@ export function mergePages(pages: (ImportedPage | null)[], ctx: MergeContext): I
       if (!cat) return;
       last = cat;
       for (const item of c.items) {
+        // A variant's own dietary mark wins (Veg / Chicken versions of one
+        // dish); a size variant takes the dish's.
         const rows = item.variants.length > 0
-          ? item.variants.map((v) => ({ name: `${item.name} (${v.label})`, price: v.price }))
-          : [{ name: item.name, price: item.price }];
+          ? item.variants.map((v) => ({
+              name: `${item.name} (${v.label})`,
+              price: v.price,
+              dietary: v.dietary === "unknown" ? item.dietary : v.dietary,
+              variant: cut(v.label, 40),
+            }))
+          : [{ name: item.name, price: item.price, dietary: item.dietary, variant: "" }];
+        const group = rows.length > 1 ? `g${groupCount++}` : null;
         for (const row of rows) {
           if (itemCount >= MAX_IMPORT_ITEMS) {
             warnings.add("too-many-items");
@@ -175,10 +210,14 @@ export function mergePages(pages: (ImportedPage | null)[], ctx: MergeContext): I
             name,
             description,
             priceMinor,
-            dietaryLabelId: item.dietary === "unknown" ? null : (ctx.labels[item.dietary] ?? null),
+            dietaryLabelId: row.dietary === "unknown" ? null : (ctx.labels[row.dietary] ?? null),
             confidence: priceMinor === null && row.price.trim() !== "" ? "low" : item.confidence,
             page: p,
             duplicateOfItemId: existingItems.get(nameKey(name)) ?? null,
+            marks: item.marks.map((m) => cut(m, 40)).filter((m) => m !== "").slice(0, 5),
+            tagKeys: [],
+            group,
+            variant: row.variant,
           });
           itemCount++;
         }
@@ -188,6 +227,8 @@ export function mergePages(pages: (ImportedPage | null)[], ctx: MergeContext): I
 
   return {
     categories: order.filter((c) => c.items.length > 0),
+    tags: [],
+    organized: false,
     detectedCurrency: [...currencies].join(", ").slice(0, 40),
     warnings: [...warnings],
   };

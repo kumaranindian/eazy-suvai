@@ -58,9 +58,11 @@ export const upsertPlanSchema = z
         aiDescriptions: z.boolean().optional(),
         aiMenuImport: z.boolean().optional(),
         aiChat: z.boolean().optional(),
+        aiImages: z.boolean().optional(),
         aiDailyDescriptions: z.number().int().min(0).max(100_000).optional(),
         aiDailyImports: z.number().int().min(0).max(1_000).optional(),
         aiDailyChat: z.number().int().min(0).max(1_000_000).optional(),
+        aiDailyImages: z.number().int().min(0).max(10_000).optional(),
       })
       .strict(),
     /** FR-077: copy the new flags to the plan's current subscribers now. */
@@ -69,7 +71,7 @@ export const upsertPlanSchema = z
   })
   .strict();
 
-const AI_LIMIT_KEYS = ["aiDescriptions", "aiMenuImport", "aiChat", "aiDailyDescriptions", "aiDailyImports", "aiDailyChat"] as const;
+const AI_LIMIT_KEYS = ["aiDescriptions", "aiMenuImport", "aiChat", "aiDailyDescriptions", "aiDailyImports", "aiDailyChat", "aiImages", "aiDailyImages"] as const;
 
 /** The stored M14 AI limits, kept when an edit leaves them out. */
 function keptAiLimits(before: Record<string, unknown> | undefined): Record<string, unknown> {

@@ -166,6 +166,37 @@ class FakeMenuRepository implements MenuRepository {
   Stream<List<MenuLabel>> watchLabels(MenuLabelKind kind) =>
       Stream.value(kind == MenuLabelKind.dietary ? labels : tags);
 
+  /// The restaurant's own tags (M15).
+  final restaurantTags = <MenuLabel>[];
+  final _tagEvents = StreamController<List<MenuLabel>>.broadcast();
+
+  @override
+  Stream<List<MenuLabel>> watchRestaurantTags(String restaurantId) async* {
+    yield [...restaurantTags];
+    yield* _tagEvents.stream;
+  }
+
+  @override
+  Future<String> createTag(String restaurantId, String name) async {
+    calls.add('createTag: $name');
+    _maybeThrow();
+    final same = restaurantTags
+        .where((t) => t.name.toLowerCase() == name.toLowerCase())
+        .firstOrNull;
+    if (same != null) return same.id;
+    final id = 't${_ids++}';
+    restaurantTags.add(
+      MenuLabel(
+        id: id,
+        kind: MenuLabelKind.restaurantTag,
+        name: name,
+        sort: 100000 + restaurantTags.length * 1000,
+      ),
+    );
+    _tagEvents.add([...restaurantTags]);
+    return id;
+  }
+
   @override
   Future<String> createCategory(
     String restaurantId, {

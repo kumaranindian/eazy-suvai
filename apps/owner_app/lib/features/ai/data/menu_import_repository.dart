@@ -75,6 +75,9 @@ class ImportedDish {
     this.confidence = ImportConfidence.high,
     this.page = 0,
     this.duplicateOfItemId,
+    this.tagKeys = const [],
+    this.group,
+    this.variant = '',
   });
 
   factory ImportedDish.fromMap(Map<Object?, Object?> m) => ImportedDish(
@@ -88,6 +91,12 @@ class ImportedDish {
         ImportConfidence.medium,
     page: m['page'] is int ? m['page'] as int : 0,
     duplicateOfItemId: m['duplicateOfItemId'] as String?,
+    tagKeys: [
+      for (final k in (m['tagKeys'] as List?) ?? const [])
+        if (k is String) k,
+    ],
+    group: m['group'] as String?,
+    variant: m['variant'] as String? ?? '',
   );
 
   final String key;
@@ -100,6 +109,80 @@ class ImportedDish {
   /// Index into [MenuImport.pages].
   final int page;
   final String? duplicateOfItemId;
+
+  /// Keys into [MenuImport.tags] (M15).
+  final List<String> tagKeys;
+
+  /// Dishes read from the versions of one printed dish (Half / Full, Veg /
+  /// Chicken) share a group; null otherwise.
+  final String? group;
+
+  /// The version's label as printed ("Veg", "Half"), or empty.
+  final String variant;
+}
+
+/// What the reader is doing while an import is `processing`.
+enum ImportStage { waiting, preparing, reading, organizing }
+
+/// `menuImports/{id}.progress`, written by Functions while reading.
+@immutable
+class MenuImportProgress {
+  const MenuImportProgress({
+    this.stage = ImportStage.waiting,
+    this.pagesTotal = 0,
+    this.pagesDone = 0,
+  });
+
+  factory MenuImportProgress.fromMap(Object? v) {
+    if (v is! Map) return const MenuImportProgress();
+    int n(Object? x) => x is int ? x : 0;
+    return MenuImportProgress(
+      stage: switch (v['stage']) {
+        'preparing' => ImportStage.preparing,
+        'reading' => ImportStage.reading,
+        'organizing' => ImportStage.organizing,
+        _ => ImportStage.waiting,
+      },
+      pagesTotal: n(v['pagesTotal']),
+      pagesDone: n(v['pagesDone']).clamp(0, n(v['pagesTotal'])),
+    );
+  }
+
+  final ImportStage stage;
+  final int pagesTotal;
+  final int pagesDone;
+}
+
+/// A tag the import proposes (M15): an existing platform or restaurant tag,
+/// or a new restaurant tag created only when the owner confirms.
+@immutable
+class ImportedTag {
+  const ImportedTag({
+    required this.key,
+    required this.name,
+    this.existingTagId,
+    this.platform = false,
+  });
+
+  factory ImportedTag.fromMap(Map<Object?, Object?> m) => ImportedTag(
+    key: m['key'] as String? ?? '',
+    name: m['name'] as String? ?? '',
+    existingTagId: m['existingTagId'] as String?,
+    platform: m['platform'] == true,
+  );
+
+  final String key;
+  final String name;
+  final String? existingTagId;
+  final bool platform;
+
+  bool get isNew => existingTagId == null;
+
+  Map<String, Object?> toJson() => {
+    'key': key,
+    'name': name,
+    'existingTagId': existingTagId,
+  };
 }
 
 @immutable
@@ -139,10 +222,13 @@ class MenuImport {
     this.fileNames = const [],
     this.pages = const [],
     this.categories = const [],
+    this.tags = const [],
+    this.organized = false,
     this.warnings = const [],
     this.detectedCurrency = '',
     this.error,
     this.createdAt,
+    this.progress = const MenuImportProgress(),
   });
 
   factory MenuImport.fromMap(String id, Map<String, dynamic> d) {
@@ -163,6 +249,11 @@ class MenuImport {
         for (final c in (result['categories'] as List?) ?? const [])
           if (c is Map) ImportedCategory.fromMap(c),
       ],
+      tags: [
+        for (final t in (result['tags'] as List?) ?? const [])
+          if (t is Map) ImportedTag.fromMap(t),
+      ],
+      organized: result['organized'] == true,
       warnings: [
         for (final w in (result['warnings'] as List?) ?? const [])
           if (w is String) w,
@@ -172,8 +263,12 @@ class MenuImport {
       createdAt: d['createdAt'] is Timestamp
           ? (d['createdAt'] as Timestamp).toDate()
           : null,
+      progress: MenuImportProgress.fromMap(d['progress']),
     );
   }
+
+  /// Live reading progress (only meaningful while [MenuImportStatus.isWorking]).
+  final MenuImportProgress progress;
 
   final String id;
   final MenuImportStatus status;
@@ -184,6 +279,12 @@ class MenuImport {
   /// For each page read, the index of its file in [fileNames].
   final List<int> pages;
   final List<ImportedCategory> categories;
+
+  /// Tags used by the dishes' [ImportedDish.tagKeys] (M15).
+  final List<ImportedTag> tags;
+
+  /// True when Claude regrouped the dishes into logical categories (M15).
+  final bool organized;
   final List<String> warnings;
   final String detectedCurrency;
 
@@ -208,6 +309,7 @@ class CommitDish {
     required this.priceMinor,
     required this.dietaryLabelId,
     this.description = '',
+    this.tagKeys = const [],
   });
 
   final String name;
@@ -215,11 +317,15 @@ class CommitDish {
   final int priceMinor;
   final String dietaryLabelId;
 
+  /// Keys into the commit's tags (M15).
+  final List<String> tagKeys;
+
   Map<String, Object?> toJson() => {
     'name': name,
     'description': description,
     'priceMinor': priceMinor,
     'dietaryLabelId': dietaryLabelId,
+    'tagKeys': tagKeys,
   };
 }
 
@@ -272,12 +378,14 @@ abstract class MenuImportRepository {
   /// The most recent import, or null.
   Stream<MenuImport?> watchLatest(String restaurantId);
 
-  /// `commitMenuImport`: returns the new item ids.
+  /// `commitMenuImport`: returns the new item ids. [tags] are the tags the
+  /// dishes use (M15); new ones are created in the same transaction.
   Future<List<String>> commit(
     String restaurantId,
     String importId,
-    List<CommitCategory> categories,
-  );
+    List<CommitCategory> categories, {
+    List<ImportedTag> tags = const [],
+  });
 
   /// `discardMenuImport`.
   Future<void> discard(String restaurantId, String importId);
@@ -362,12 +470,14 @@ class FirebaseMenuImportRepository implements MenuImportRepository {
   Future<List<String>> commit(
     String restaurantId,
     String importId,
-    List<CommitCategory> categories,
-  ) async {
+    List<CommitCategory> categories, {
+    List<ImportedTag> tags = const [],
+  }) async {
     final r = await _call('commitMenuImport', {
       'restaurantId': restaurantId,
       'importId': importId,
       'categories': [for (final c in categories) c.toJson()],
+      'tags': [for (final t in tags) t.toJson()],
     });
     return [for (final id in (r['itemIds'] as List?) ?? const []) id as String];
   }

@@ -157,7 +157,7 @@ export interface DraftInput {
   items: DocEntry[];
   /** `dietaryLabels/{id}` data by id. */
   labels: Record<string, Data>;
-  /** `itemTags/{id}` data by id. */
+  /** `itemTags/{id}` and the restaurant's live `tags/{id}` (M15) data by id. */
   tags: Record<string, Data>;
   /** `themes/{themeId}.tokens`, or null when no theme is chosen or it is missing. */
   themeTokens: unknown;

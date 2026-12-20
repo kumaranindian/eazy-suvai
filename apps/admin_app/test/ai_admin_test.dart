@@ -31,6 +31,7 @@ FakeAdminApi aiApi() {
       'descriptions': feature(),
       'menuImport': feature(planLimit: 5),
       'chat': feature(planLimit: 500, override: true, overrideLimit: 50),
+      'images': feature(planLimit: 50),
     },
     'usage': [
       {
@@ -53,6 +54,7 @@ FakeAdminApi aiApi() {
       'descriptions': {'calls': 100, 'errors': 2},
       'menuImport': {'calls': 20, 'errors': 2},
       'chat': {'calls': 220, 'errors': 0},
+      'images': {'calls': 7, 'errors': 3},
     },
     'byModel': {
       'claude-sonnet-5-5': {'calls': 120, 'costMicroUsd': 1100000},
@@ -92,6 +94,9 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('50 a day'), findsOneWidget);
+    // M15: dish illustrations has its own row (off on Free).
+    expect(find.text('Dish illustrations'), findsOneWidget);
+    expect(find.byKey(AiAdminKeys.state('images')), findsOneWidget);
 
     await tester.ensureVisible(find.byKey(AiAdminKeys.edit));
     await app.tap(find.byKey(AiAdminKeys.edit));
@@ -110,6 +115,16 @@ void main() {
       ),
     );
     await tester.enterText(find.byKey(AiAdminKeys.quota('chat')), '');
+    // Illustrations on with 10 a day.
+    await tester.ensureVisible(find.byKey(AiAdminKeys.mode('images')));
+    await app.tap(
+      find.descendant(
+        of: find.byKey(AiAdminKeys.mode('images')),
+        matching: find.text('On'),
+      ),
+    );
+    await tester.enterText(find.byKey(AiAdminKeys.quota('images')), '10');
+    await tester.ensureVisible(find.byKey(AiAdminKeys.save));
     await app.tap(find.byKey(AiAdminKeys.save));
     await tester.enterText(find.byKey(ReasonKeys.field), 'Trial for a pilot');
     await tester.pump();
@@ -124,6 +139,8 @@ void main() {
         'dailyImports': null,
         'chat': null,
         'dailyChat': null,
+        'images': true,
+        'dailyImages': 10,
       },
       'reason': 'Trial for a pilot',
     });
@@ -141,6 +158,8 @@ void main() {
     expect(find.text('340'), findsOneWidget);
     expect(find.text('claude-haiku-5-5'), findsOneWidget);
     expect(find.text('Al Bait'), findsOneWidget);
+    expect(find.text('Dish illustrations'), findsOneWidget);
+    expect(find.text('7 · Errors: 3'), findsOneWidget);
     expect(a.callsTo('adminAiUsage').single, {'days': 30});
 
     await app.tap(find.byKey(AiAdminKeys.days(7)));
@@ -165,10 +184,19 @@ void main() {
     await tester.ensureVisible(find.byKey(CatalogKeys.field('aiChat')));
     await app.tap(find.byKey(CatalogKeys.field('aiChat')));
     await tester.enterText(find.byKey(CatalogKeys.field('aiDailyChat')), '250');
+    // M15: dish illustrations switch and quota.
+    await tester.ensureVisible(find.byKey(CatalogKeys.field('aiDailyImages')));
+    expect(find.text('AI dish illustrations'), findsOneWidget);
+    await tester.enterText(
+      find.byKey(CatalogKeys.field('aiDailyImages')),
+      '40',
+    );
     await tester.ensureVisible(find.byKey(CatalogKeys.save));
     await app.tap(find.byKey(CatalogKeys.save));
     final limits = (a.callsTo('upsertPlan').single['limits'] as Map?)!;
     expect(limits['aiDailyChat'], 250);
+    expect(limits['aiDailyImages'], 40);
+    expect(limits['aiImages'], isA<bool>());
     expect(
       limits.keys,
       containsAll([
@@ -177,6 +205,8 @@ void main() {
         'aiChat',
         'aiDailyDescriptions',
         'aiDailyImports',
+        'aiImages',
+        'aiDailyImages',
       ]),
     );
   });

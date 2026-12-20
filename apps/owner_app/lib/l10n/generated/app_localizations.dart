@@ -3988,6 +3988,12 @@ abstract class AppLocalizations {
   /// **'{failed, plural, =1{1 dish could not be written; try it again from the dish.} other{{failed} dishes could not be written; try them again from the dish.}}'**
   String aiBulkSomeFailed(int failed);
 
+  /// Bulk result: dishes not written because the daily AI limit ran out.
+  ///
+  /// In en, this message translates to:
+  /// **'{skipped, plural, =1{1 more dish is left: today\'s AI limit is used up. Run it again tomorrow.} other{{skipped} more dishes are left: today\'s AI limit is used up. Run it again tomorrow.}}'**
+  String aiBulkQuotaLeft(int skipped);
+
   /// Bulk result, large menus (Batches API).
   ///
   /// In en, this message translates to:
@@ -4353,6 +4359,624 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Chat messages: {count} of {max}'**
   String planAiUsageChat(int count, int max);
+
+  /// Chip that creates a restaurant tag.
+  ///
+  /// In en, this message translates to:
+  /// **'New tag'**
+  String get tagNew;
+
+  /// Title of the new-tag dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'New tag'**
+  String get tagNewTitle;
+
+  /// Field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag name'**
+  String get tagNameLabel;
+
+  /// Field help.
+  ///
+  /// In en, this message translates to:
+  /// **'For example Jain, Kids or Ramadan special. Up to 30 characters.'**
+  String get tagNameHelper;
+
+  /// Dialog button.
+  ///
+  /// In en, this message translates to:
+  /// **'Create tag'**
+  String get tagCreate;
+
+  /// Review page title.
+  ///
+  /// In en, this message translates to:
+  /// **'Dish illustrations'**
+  String get illustrationsTitle;
+
+  /// Review page intro.
+  ///
+  /// In en, this message translates to:
+  /// **'AI draws an illustration of each dish. They are illustrations, not photos of your food. Approve the ones you like: they become the dish photo and show on your menu after you publish.'**
+  String get illustrationsIntro;
+
+  /// Menu page button.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw dish illustrations with AI'**
+  String get illustrationsButton;
+
+  /// Menu page banner.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Drawing 1 illustration…} other{Drawing {count} illustrations…}}'**
+  String illustrationsBannerDrawing(int count);
+
+  /// Menu page banner.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 illustration to review} other{{count} illustrations to review}}'**
+  String illustrationsBannerReady(int count);
+
+  /// Progress of a request.
+  ///
+  /// In en, this message translates to:
+  /// **'Drawn {done} of {total}'**
+  String illustrationsProgress(int done, int total);
+
+  /// Bulk button.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Draw for 1 dish without a photo} other{Draw for {count} dishes without a photo}}'**
+  String illustrationsDrawMissing(int count);
+
+  /// Confirm dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Draw 1 illustration?} other{Draw {count} illustrations?}}'**
+  String illustrationsDrawTitle(int count);
+
+  /// Confirm dialog message.
+  ///
+  /// In en, this message translates to:
+  /// **'Each dish uses 1 of your {limit} illustrations a day. You review every one before it is used.'**
+  String illustrationsDrawMessage(int count, int limit);
+
+  /// Confirm dialog button.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw'**
+  String get illustrationsDrawConfirm;
+
+  /// After queueing.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Drawing 1 illustration. It appears here in a minute or two.} other{Drawing {count} illustrations. They appear here over the next few minutes.}}'**
+  String illustrationsQueued(int count);
+
+  /// Empty state.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to review'**
+  String get illustrationsEmptyTitle;
+
+  /// Empty state.
+  ///
+  /// In en, this message translates to:
+  /// **'New illustrations appear here for you to approve.'**
+  String get illustrationsEmptyMessage;
+
+  /// Card while Claude draws.
+  ///
+  /// In en, this message translates to:
+  /// **'Drawing…'**
+  String get illustrationDrawing;
+
+  /// Card when drawing failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t draw this one. Try again.'**
+  String get illustrationFailed;
+
+  /// Card note.
+  ///
+  /// In en, this message translates to:
+  /// **'Approving replaces the current photo.'**
+  String get illustrationReplacesPhoto;
+
+  /// Card note.
+  ///
+  /// In en, this message translates to:
+  /// **'AI illustration'**
+  String get illustrationAiNote;
+
+  /// Approve button.
+  ///
+  /// In en, this message translates to:
+  /// **'Use it'**
+  String get illustrationApprove;
+
+  /// Redraw button.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw again'**
+  String get illustrationRedraw;
+
+  /// Discard button.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get illustrationDiscard;
+
+  /// Snackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'Illustration added to {name}'**
+  String illustrationApproved(String name);
+
+  /// Snackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'Illustration discarded'**
+  String get illustrationDiscarded;
+
+  /// Image semantics label.
+  ///
+  /// In en, this message translates to:
+  /// **'AI illustration of {name}'**
+  String illustrationOf(String name);
+
+  /// Review note.
+  ///
+  /// In en, this message translates to:
+  /// **'AI sorted the dishes into sections and suggested tags. Check them; use the move button to put a dish in another section.'**
+  String get importOrganizedNote;
+
+  /// Review note.
+  ///
+  /// In en, this message translates to:
+  /// **'The dishes are in the sections printed on the menu. AI could not sort them this time.'**
+  String get importOrganizeFailed;
+
+  /// Move menu tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to another section'**
+  String get importMoveTo;
+
+  /// Chip on a dish.
+  ///
+  /// In en, this message translates to:
+  /// **'Add tag'**
+  String get importAddTag;
+
+  /// Tag delete tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove tag {name}'**
+  String importRemoveTag(String name);
+
+  /// Tag picker subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New tag, created when you import'**
+  String get importTagNew;
+
+  /// Confirm dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'Add these to your menu?'**
+  String get importConfirmTitle;
+
+  /// Confirm dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 dish} other{{count} dishes}}'**
+  String importConfirmDishes(int count);
+
+  /// Confirm dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Some go into 1 section you already have.} other{Some go into {count} sections you already have.}}'**
+  String importConfirmExisting(int count);
+
+  /// Confirm dialog heading.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 new section} other{{count} new sections}}'**
+  String importConfirmNewCategories(int count);
+
+  /// Confirm dialog heading.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 new tag} other{{count} new tags}}'**
+  String importConfirmNewTags(int count);
+
+  /// Confirm dialog checkbox.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Draw an AI illustration for the dish} other{Draw an AI illustration for each of the {count} dishes}}'**
+  String importConfirmIllustrate(int count);
+
+  /// Confirm dialog checkbox note.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses 1 of your {limit} illustrations a day per dish. You approve each one.'**
+  String importConfirmIllustrateNote(int limit);
+
+  /// Done step.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{AI is drawing 1 illustration for you to review.} other{AI is drawing {count} illustrations for you to review.}}'**
+  String importIllustrationsQueued(int count);
+
+  /// Done step button.
+  ///
+  /// In en, this message translates to:
+  /// **'Review illustrations'**
+  String get importReviewIllustrations;
+
+  /// Import step 1 name.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload'**
+  String get importStepUpload;
+
+  /// Import step 2 name.
+  ///
+  /// In en, this message translates to:
+  /// **'AI reads'**
+  String get importStepRead;
+
+  /// Import step 3 name.
+  ///
+  /// In en, this message translates to:
+  /// **'Review & map'**
+  String get importStepReview;
+
+  /// Import step 4 name.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get importStepConfirm;
+
+  /// Import step 5 name.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get importStepDone;
+
+  /// Import step header (screen readers, and phones).
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of {total}: {name}'**
+  String importStepOf(int step, int total, String name);
+
+  /// A picked file not uploaded yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get importFileWaiting;
+
+  /// A file being uploaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading…'**
+  String get importFileUploading;
+
+  /// A file that is uploaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploaded'**
+  String get importFileUploaded;
+
+  /// After all files are uploaded, before reading starts.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting the reader…'**
+  String get importStarting;
+
+  /// Reading checklist: files are uploaded.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 file uploaded} other{{count} files uploaded}}'**
+  String importProgressUploaded(int count);
+
+  /// Reading checklist: queued.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to start'**
+  String get importProgressWaiting;
+
+  /// Reading checklist: photos resized, PDF split.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting the pages ready'**
+  String get importProgressPreparing;
+
+  /// Reading checklist: AI reads each page.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading dishes and prices'**
+  String get importProgressReading;
+
+  /// Reading checklist: page progress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} pages read'**
+  String importProgressPages(int done, int total);
+
+  /// Reading checklist: organise step.
+  ///
+  /// In en, this message translates to:
+  /// **'Sorting dishes into sections and suggesting tags'**
+  String get importProgressOrganizing;
+
+  /// Reading checklist: last step.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready for you to review'**
+  String get importProgressReview;
+
+  /// Review save bar.
+  ///
+  /// In en, this message translates to:
+  /// **'{selected} of {total} dishes selected'**
+  String importSummary(int selected, int total);
+
+  /// Review save bar.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Everything looks good} =1{1 needs attention} other{{count} need attention}}'**
+  String importAttentionCount(int count);
+
+  /// Review: the list of problems to fix.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs your attention'**
+  String get importAttentionTitle;
+
+  /// Review: under the attention title.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix these before you save. Use Show to see only those dishes.'**
+  String get importAttentionHelp;
+
+  /// Review: nothing to fix.
+  ///
+  /// In en, this message translates to:
+  /// **'Every selected dish has a name, price and Veg / Non-veg mark. Check the sections, then save.'**
+  String get importAllGood;
+
+  /// Review: attention line.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 dish has no price} other{{count} dishes have no price}}'**
+  String importIssueNoPrice(int count);
+
+  /// Review: attention line.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 dish needs Veg / Non-veg} other{{count} dishes need Veg / Non-veg}}'**
+  String importIssueNoDiet(int count);
+
+  /// Review: attention line.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 dish has no name} other{{count} dishes have no name}}'**
+  String importIssueNoName(int count);
+
+  /// Review: attention line (does not block saving).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 dish was hard to read: compare it with the photo} other{{count} dishes were hard to read: compare them with the photo}}'**
+  String importIssueUnsure(int count);
+
+  /// Review: information line.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 dish is already on your menu and is left out} other{{count} dishes are already on your menu and are left out}}'**
+  String importIssueDuplicate(int count);
+
+  /// Review: filter the table to one problem.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get importShow;
+
+  /// Review: give every dish without a mark the same Veg / Non-veg mark.
+  ///
+  /// In en, this message translates to:
+  /// **'Set all to…'**
+  String get importSetAllDiet;
+
+  /// Review: confirm a hard-to-read dish.
+  ///
+  /// In en, this message translates to:
+  /// **'Looks right'**
+  String get importLooksRight;
+
+  /// Review filter.
+  ///
+  /// In en, this message translates to:
+  /// **'All ({count})'**
+  String importFilterAll(int count);
+
+  /// Review filter.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs attention ({count})'**
+  String importFilterAttention(int count);
+
+  /// Review filter: dishes not selected.
+  ///
+  /// In en, this message translates to:
+  /// **'Left out ({count})'**
+  String importFilterLeftOut(int count);
+
+  /// Review: the filter matches nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'No dishes here.'**
+  String get importFilterEmpty;
+
+  /// Review: section mapping panel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sections ({count})'**
+  String importSectionsTitle(int count);
+
+  /// Review: section mapping help.
+  ///
+  /// In en, this message translates to:
+  /// **'Each section read from your menu becomes a new section, or its dishes go into a section you already have.'**
+  String get importSectionsHelp;
+
+  /// Review: where a section's dishes go.
+  ///
+  /// In en, this message translates to:
+  /// **'Goes into'**
+  String get importSectionTarget;
+
+  /// Review: section mapping option.
+  ///
+  /// In en, this message translates to:
+  /// **'A new section'**
+  String get importSectionTargetNew;
+
+  /// Review: badge on a section that will be created.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get importSectionNew;
+
+  /// Review table column: include the dish.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get importColAdd;
+
+  /// Review table column.
+  ///
+  /// In en, this message translates to:
+  /// **'Dish'**
+  String get importColDish;
+
+  /// Review table column.
+  ///
+  /// In en, this message translates to:
+  /// **'Section'**
+  String get importColSection;
+
+  /// Review table column.
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get importColPrice;
+
+  /// Review table column: dietary label.
+  ///
+  /// In en, this message translates to:
+  /// **'Veg / Non-veg'**
+  String get importColDiet;
+
+  /// Review table column.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get importColTags;
+
+  /// Review table column.
+  ///
+  /// In en, this message translates to:
+  /// **'Page'**
+  String get importColPage;
+
+  /// Review: tooltip of a row's action menu.
+  ///
+  /// In en, this message translates to:
+  /// **'More for {name}'**
+  String importRowActions(String name);
+
+  /// Review row action: make two dishes.
+  ///
+  /// In en, this message translates to:
+  /// **'Split into Veg and Non-veg'**
+  String get importSplitVeg;
+
+  /// Review row action: copy the dish with an empty price.
+  ///
+  /// In en, this message translates to:
+  /// **'Add another version (size or portion)'**
+  String get importAddVersion;
+
+  /// Review row action: show the description field.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get importEditDescription;
+
+  /// Review row action for rows added during review.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this row'**
+  String get importRemoveRow;
+
+  /// Name suffix of the veg dish made by a split.
+  ///
+  /// In en, this message translates to:
+  /// **'Veg'**
+  String get importVariantVeg;
+
+  /// Name suffix of the non-veg dish made by a split.
+  ///
+  /// In en, this message translates to:
+  /// **'Non-veg'**
+  String get importVariantNonVeg;
+
+  /// Review: a dish that is one version of a printed dish.
+  ///
+  /// In en, this message translates to:
+  /// **'Version: {label}'**
+  String importVersionOf(String label);
+
+  /// Snackbar after a split.
+  ///
+  /// In en, this message translates to:
+  /// **'Split into two dishes. Add the Non-veg price.'**
+  String get importSplitDone;
+
+  /// Review: inline field for a new tag.
+  ///
+  /// In en, this message translates to:
+  /// **'New tag name'**
+  String get importNewTagHint;
+
+  /// Review: the photo panel.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu photo · page {page}'**
+  String importPreviewTitle(int page);
+
+  /// Review: close the photo panel.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide photo'**
+  String get importPreviewHide;
+
+  /// Confirm step.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 dish has separate Veg and Non-veg versions.} other{{count} dishes have separate Veg and Non-veg versions.}}'**
+  String importConfirmPairs(int count);
+
+  /// Confirm step: go back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to review'**
+  String get importBackToReview;
 }
 
 class _AppLocalizationsDelegate

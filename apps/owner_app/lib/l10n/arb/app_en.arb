@@ -3379,6 +3379,15 @@
       }
     }
   },
+  "aiBulkQuotaLeft": "{skipped, plural, =1{1 more dish is left: today's AI limit is used up. Run it again tomorrow.} other{{skipped} more dishes are left: today's AI limit is used up. Run it again tomorrow.}}",
+  "@aiBulkQuotaLeft": {
+    "description": "Bulk result: dishes not written because the daily AI limit ran out.",
+    "placeholders": {
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
   "aiBulkQueued": "Writing {count} descriptions. This can take a while; you can keep working and come back to review them.",
   "@aiBulkQueued": {
     "description": "Bulk result, large menus (Batches API).",
@@ -3730,5 +3739,610 @@
         "type": "int"
       }
     }
+  },
+  "tagNew": "New tag",
+  "@tagNew": {
+    "description": "Chip that creates a restaurant tag."
+  },
+  "tagNewTitle": "New tag",
+  "@tagNewTitle": {
+    "description": "Title of the new-tag dialog."
+  },
+  "tagNameLabel": "Tag name",
+  "@tagNameLabel": {
+    "description": "Field label."
+  },
+  "tagNameHelper": "For example Jain, Kids or Ramadan special. Up to 30 characters.",
+  "@tagNameHelper": {
+    "description": "Field help."
+  },
+  "tagCreate": "Create tag",
+  "@tagCreate": {
+    "description": "Dialog button."
+  },
+  "illustrationsTitle": "Dish illustrations",
+  "@illustrationsTitle": {
+    "description": "Review page title."
+  },
+  "illustrationsIntro": "AI draws an illustration of each dish. They are illustrations, not photos of your food. Approve the ones you like: they become the dish photo and show on your menu after you publish.",
+  "@illustrationsIntro": {
+    "description": "Review page intro."
+  },
+  "illustrationsButton": "Draw dish illustrations with AI",
+  "@illustrationsButton": {
+    "description": "Menu page button."
+  },
+  "illustrationsBannerDrawing": "{count, plural, =1{Drawing 1 illustration…} other{Drawing {count} illustrations…}}",
+  "@illustrationsBannerDrawing": {
+    "description": "Menu page banner.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "illustrationsBannerReady": "{count, plural, =1{1 illustration to review} other{{count} illustrations to review}}",
+  "@illustrationsBannerReady": {
+    "description": "Menu page banner.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "illustrationsProgress": "Drawn {done} of {total}",
+  "@illustrationsProgress": {
+    "description": "Progress of a request.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "illustrationsDrawMissing": "{count, plural, =1{Draw for 1 dish without a photo} other{Draw for {count} dishes without a photo}}",
+  "@illustrationsDrawMissing": {
+    "description": "Bulk button.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "illustrationsDrawTitle": "{count, plural, =1{Draw 1 illustration?} other{Draw {count} illustrations?}}",
+  "@illustrationsDrawTitle": {
+    "description": "Confirm dialog title.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "illustrationsDrawMessage": "Each dish uses 1 of your {limit} illustrations a day. You review every one before it is used.",
+  "@illustrationsDrawMessage": {
+    "description": "Confirm dialog message.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "illustrationsDrawConfirm": "Draw",
+  "@illustrationsDrawConfirm": {
+    "description": "Confirm dialog button."
+  },
+  "illustrationsQueued": "{count, plural, =1{Drawing 1 illustration. It appears here in a minute or two.} other{Drawing {count} illustrations. They appear here over the next few minutes.}}",
+  "@illustrationsQueued": {
+    "description": "After queueing.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "illustrationsEmptyTitle": "Nothing to review",
+  "@illustrationsEmptyTitle": {
+    "description": "Empty state."
+  },
+  "illustrationsEmptyMessage": "New illustrations appear here for you to approve.",
+  "@illustrationsEmptyMessage": {
+    "description": "Empty state."
+  },
+  "illustrationDrawing": "Drawing…",
+  "@illustrationDrawing": {
+    "description": "Card while Claude draws."
+  },
+  "illustrationFailed": "Couldn't draw this one. Try again.",
+  "@illustrationFailed": {
+    "description": "Card when drawing failed."
+  },
+  "illustrationReplacesPhoto": "Approving replaces the current photo.",
+  "@illustrationReplacesPhoto": {
+    "description": "Card note."
+  },
+  "illustrationAiNote": "AI illustration",
+  "@illustrationAiNote": {
+    "description": "Card note."
+  },
+  "illustrationApprove": "Use it",
+  "@illustrationApprove": {
+    "description": "Approve button."
+  },
+  "illustrationRedraw": "Draw again",
+  "@illustrationRedraw": {
+    "description": "Redraw button."
+  },
+  "illustrationDiscard": "Discard",
+  "@illustrationDiscard": {
+    "description": "Discard button."
+  },
+  "illustrationApproved": "Illustration added to {name}",
+  "@illustrationApproved": {
+    "description": "Snackbar.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "illustrationDiscarded": "Illustration discarded",
+  "@illustrationDiscarded": {
+    "description": "Snackbar."
+  },
+  "illustrationOf": "AI illustration of {name}",
+  "@illustrationOf": {
+    "description": "Image semantics label.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "importOrganizedNote": "AI sorted the dishes into sections and suggested tags. Check them; use the move button to put a dish in another section.",
+  "@importOrganizedNote": {
+    "description": "Review note."
+  },
+  "importOrganizeFailed": "The dishes are in the sections printed on the menu. AI could not sort them this time.",
+  "@importOrganizeFailed": {
+    "description": "Review note."
+  },
+  "importMoveTo": "Move to another section",
+  "@importMoveTo": {
+    "description": "Move menu tooltip."
+  },
+  "importAddTag": "Add tag",
+  "@importAddTag": {
+    "description": "Chip on a dish."
+  },
+  "importRemoveTag": "Remove tag {name}",
+  "@importRemoveTag": {
+    "description": "Tag delete tooltip.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "importTagNew": "New tag, created when you import",
+  "@importTagNew": {
+    "description": "Tag picker subtitle."
+  },
+  "importConfirmTitle": "Add these to your menu?",
+  "@importConfirmTitle": {
+    "description": "Confirm dialog title."
+  },
+  "importConfirmDishes": "{count, plural, =1{1 dish} other{{count} dishes}}",
+  "@importConfirmDishes": {
+    "description": "Confirm dialog.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importConfirmExisting": "{count, plural, =1{Some go into 1 section you already have.} other{Some go into {count} sections you already have.}}",
+  "@importConfirmExisting": {
+    "description": "Confirm dialog.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importConfirmNewCategories": "{count, plural, =1{1 new section} other{{count} new sections}}",
+  "@importConfirmNewCategories": {
+    "description": "Confirm dialog heading.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importConfirmNewTags": "{count, plural, =1{1 new tag} other{{count} new tags}}",
+  "@importConfirmNewTags": {
+    "description": "Confirm dialog heading.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importConfirmIllustrate": "{count, plural, =1{Draw an AI illustration for the dish} other{Draw an AI illustration for each of the {count} dishes}}",
+  "@importConfirmIllustrate": {
+    "description": "Confirm dialog checkbox.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importConfirmIllustrateNote": "Uses 1 of your {limit} illustrations a day per dish. You approve each one.",
+  "@importConfirmIllustrateNote": {
+    "description": "Confirm dialog checkbox note.",
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "importIllustrationsQueued": "{count, plural, =1{AI is drawing 1 illustration for you to review.} other{AI is drawing {count} illustrations for you to review.}}",
+  "@importIllustrationsQueued": {
+    "description": "Done step.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importReviewIllustrations": "Review illustrations",
+  "@importReviewIllustrations": {
+    "description": "Done step button."
+  },
+  "importStepUpload": "Upload",
+  "@importStepUpload": {
+    "description": "Import step 1 name."
+  },
+  "importStepRead": "AI reads",
+  "@importStepRead": {
+    "description": "Import step 2 name."
+  },
+  "importStepReview": "Review & map",
+  "@importStepReview": {
+    "description": "Import step 3 name."
+  },
+  "importStepConfirm": "Confirm",
+  "@importStepConfirm": {
+    "description": "Import step 4 name."
+  },
+  "importStepDone": "Done",
+  "@importStepDone": {
+    "description": "Import step 5 name."
+  },
+  "importStepOf": "Step {step} of {total}: {name}",
+  "@importStepOf": {
+    "description": "Import step header (screen readers, and phones).",
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "importFileWaiting": "Waiting",
+  "@importFileWaiting": {
+    "description": "A picked file not uploaded yet."
+  },
+  "importFileUploading": "Uploading…",
+  "@importFileUploading": {
+    "description": "A file being uploaded."
+  },
+  "importFileUploaded": "Uploaded",
+  "@importFileUploaded": {
+    "description": "A file that is uploaded."
+  },
+  "importStarting": "Starting the reader…",
+  "@importStarting": {
+    "description": "After all files are uploaded, before reading starts."
+  },
+  "importProgressUploaded": "{count, plural, =1{1 file uploaded} other{{count} files uploaded}}",
+  "@importProgressUploaded": {
+    "description": "Reading checklist: files are uploaded.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importProgressWaiting": "Waiting to start",
+  "@importProgressWaiting": {
+    "description": "Reading checklist: queued."
+  },
+  "importProgressPreparing": "Getting the pages ready",
+  "@importProgressPreparing": {
+    "description": "Reading checklist: photos resized, PDF split."
+  },
+  "importProgressReading": "Reading dishes and prices",
+  "@importProgressReading": {
+    "description": "Reading checklist: AI reads each page."
+  },
+  "importProgressPages": "{done} of {total} pages read",
+  "@importProgressPages": {
+    "description": "Reading checklist: page progress.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "importProgressOrganizing": "Sorting dishes into sections and suggesting tags",
+  "@importProgressOrganizing": {
+    "description": "Reading checklist: organise step."
+  },
+  "importProgressReview": "Ready for you to review",
+  "@importProgressReview": {
+    "description": "Reading checklist: last step."
+  },
+  "importSummary": "{selected} of {total} dishes selected",
+  "@importSummary": {
+    "description": "Review save bar.",
+    "placeholders": {
+      "selected": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "importAttentionCount": "{count, plural, =0{Everything looks good} =1{1 needs attention} other{{count} need attention}}",
+  "@importAttentionCount": {
+    "description": "Review save bar.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importAttentionTitle": "Needs your attention",
+  "@importAttentionTitle": {
+    "description": "Review: the list of problems to fix."
+  },
+  "importAttentionHelp": "Fix these before you save. Use Show to see only those dishes.",
+  "@importAttentionHelp": {
+    "description": "Review: under the attention title."
+  },
+  "importAllGood": "Every selected dish has a name, price and Veg / Non-veg mark. Check the sections, then save.",
+  "@importAllGood": {
+    "description": "Review: nothing to fix."
+  },
+  "importIssueNoPrice": "{count, plural, =1{1 dish has no price} other{{count} dishes have no price}}",
+  "@importIssueNoPrice": {
+    "description": "Review: attention line.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importIssueNoDiet": "{count, plural, =1{1 dish needs Veg / Non-veg} other{{count} dishes need Veg / Non-veg}}",
+  "@importIssueNoDiet": {
+    "description": "Review: attention line.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importIssueNoName": "{count, plural, =1{1 dish has no name} other{{count} dishes have no name}}",
+  "@importIssueNoName": {
+    "description": "Review: attention line.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importIssueUnsure": "{count, plural, =1{1 dish was hard to read: compare it with the photo} other{{count} dishes were hard to read: compare them with the photo}}",
+  "@importIssueUnsure": {
+    "description": "Review: attention line (does not block saving).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importIssueDuplicate": "{count, plural, =1{1 dish is already on your menu and is left out} other{{count} dishes are already on your menu and are left out}}",
+  "@importIssueDuplicate": {
+    "description": "Review: information line.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importShow": "Show",
+  "@importShow": {
+    "description": "Review: filter the table to one problem."
+  },
+  "importSetAllDiet": "Set all to…",
+  "@importSetAllDiet": {
+    "description": "Review: give every dish without a mark the same Veg / Non-veg mark."
+  },
+  "importLooksRight": "Looks right",
+  "@importLooksRight": {
+    "description": "Review: confirm a hard-to-read dish."
+  },
+  "importFilterAll": "All ({count})",
+  "@importFilterAll": {
+    "description": "Review filter.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importFilterAttention": "Needs attention ({count})",
+  "@importFilterAttention": {
+    "description": "Review filter.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importFilterLeftOut": "Left out ({count})",
+  "@importFilterLeftOut": {
+    "description": "Review filter: dishes not selected.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importFilterEmpty": "No dishes here.",
+  "@importFilterEmpty": {
+    "description": "Review: the filter matches nothing."
+  },
+  "importSectionsTitle": "Sections ({count})",
+  "@importSectionsTitle": {
+    "description": "Review: section mapping panel.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importSectionsHelp": "Each section read from your menu becomes a new section, or its dishes go into a section you already have.",
+  "@importSectionsHelp": {
+    "description": "Review: section mapping help."
+  },
+  "importSectionTarget": "Goes into",
+  "@importSectionTarget": {
+    "description": "Review: where a section's dishes go."
+  },
+  "importSectionTargetNew": "A new section",
+  "@importSectionTargetNew": {
+    "description": "Review: section mapping option."
+  },
+  "importSectionNew": "New",
+  "@importSectionNew": {
+    "description": "Review: badge on a section that will be created."
+  },
+  "importColAdd": "Add",
+  "@importColAdd": {
+    "description": "Review table column: include the dish."
+  },
+  "importColDish": "Dish",
+  "@importColDish": {
+    "description": "Review table column."
+  },
+  "importColSection": "Section",
+  "@importColSection": {
+    "description": "Review table column."
+  },
+  "importColPrice": "Price",
+  "@importColPrice": {
+    "description": "Review table column."
+  },
+  "importColDiet": "Veg / Non-veg",
+  "@importColDiet": {
+    "description": "Review table column: dietary label."
+  },
+  "importColTags": "Tags",
+  "@importColTags": {
+    "description": "Review table column."
+  },
+  "importColPage": "Page",
+  "@importColPage": {
+    "description": "Review table column."
+  },
+  "importRowActions": "More for {name}",
+  "@importRowActions": {
+    "description": "Review: tooltip of a row's action menu.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "importSplitVeg": "Split into Veg and Non-veg",
+  "@importSplitVeg": {
+    "description": "Review row action: make two dishes."
+  },
+  "importAddVersion": "Add another version (size or portion)",
+  "@importAddVersion": {
+    "description": "Review row action: copy the dish with an empty price."
+  },
+  "importEditDescription": "Description",
+  "@importEditDescription": {
+    "description": "Review row action: show the description field."
+  },
+  "importRemoveRow": "Remove this row",
+  "@importRemoveRow": {
+    "description": "Review row action for rows added during review."
+  },
+  "importVariantVeg": "Veg",
+  "@importVariantVeg": {
+    "description": "Name suffix of the veg dish made by a split."
+  },
+  "importVariantNonVeg": "Non-veg",
+  "@importVariantNonVeg": {
+    "description": "Name suffix of the non-veg dish made by a split."
+  },
+  "importVersionOf": "Version: {label}",
+  "@importVersionOf": {
+    "description": "Review: a dish that is one version of a printed dish.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "importSplitDone": "Split into two dishes. Add the Non-veg price.",
+  "@importSplitDone": {
+    "description": "Snackbar after a split."
+  },
+  "importNewTagHint": "New tag name",
+  "@importNewTagHint": {
+    "description": "Review: inline field for a new tag."
+  },
+  "importPreviewTitle": "Menu photo · page {page}",
+  "@importPreviewTitle": {
+    "description": "Review: the photo panel.",
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "importPreviewHide": "Hide photo",
+  "@importPreviewHide": {
+    "description": "Review: close the photo panel."
+  },
+  "importConfirmPairs": "{count, plural, =1{1 dish has separate Veg and Non-veg versions.} other{{count} dishes have separate Veg and Non-veg versions.}}",
+  "@importConfirmPairs": {
+    "description": "Confirm step.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importBackToReview": "Back to review",
+  "@importBackToReview": {
+    "description": "Confirm step: go back."
   }
 }

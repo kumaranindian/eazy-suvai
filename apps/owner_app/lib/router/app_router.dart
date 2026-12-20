@@ -14,6 +14,7 @@ import '../features/home/presentation/dashboard_page.dart';
 import '../features/plan/presentation/hidden_content_page.dart';
 import '../features/plan/presentation/plan_page.dart';
 import '../features/ai/presentation/ai_review_page.dart';
+import '../features/ai/presentation/illustrations_page.dart';
 import '../features/ai/presentation/menu_import_page.dart';
 import '../features/menu/application/menu_state.dart';
 import '../features/menu/presentation/menu_page.dart';
@@ -62,6 +63,8 @@ abstract final class Routes {
   static const menuDeleted = '/menu/deleted';
   // M14: AI descriptions waiting for review.
   static const menuAiReview = '/menu/ai-review';
+  // M15: dish illustrations drawn by AI, waiting for review.
+  static const menuIllustrations = '/menu/ai-illustrations';
   // M14: menu import from photos or a PDF.
   static const menuImport = '/menu/import';
   static String menuImportOf(String id) => '/menu/import/$id';
@@ -184,15 +187,19 @@ GoRouter appRouter(Ref ref) {
                     path: 'ai-review',
                     builder: (context, state) => const AiReviewPage(),
                   ),
-                  // Full screen on every size: the review needs the room.
+                  GoRoute(
+                    path: 'ai-illustrations',
+                    builder: (context, state) => const IllustrationsPage(),
+                  ),
+                  // Inside the shell: the whole import (upload, progress,
+                  // review, confirm, done) happens on this one page, with the
+                  // navigation still in view.
                   GoRoute(
                     path: 'import',
-                    parentNavigatorKey: _rootKey,
                     builder: (context, state) => const MenuImportPage(),
                   ),
                   GoRoute(
                     path: 'import/:id',
-                    parentNavigatorKey: _rootKey,
                     builder: (context, state) =>
                         MenuImportPage(importId: state.pathParameters['id']),
                   ),

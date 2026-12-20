@@ -289,12 +289,17 @@ describe("generateDescriptionsForMenu", () => {
     expect(await quotaUsed()).toBe(2);
   });
 
-  it("refuses up front when today's quota is too small", async () => {
-    await addItems(3);
+  it("writes as many as today's quota allows and says how many are left", async () => {
+    await addItems(3); // plus i1 = 4 dishes
     await db.doc(`restaurants/${RID}`).update({ aiOverrides: { dailyDescriptions: 2 } });
     const api = fakeApi(message(GOOD));
+    const res = await generateDescriptionsForMenu(db, owner(), { restaurantId: RID }, deps(api));
+    expect(res).toEqual(expect.objectContaining({ mode: "sync", count: 2, skipped: 2 }));
+    expect(api.calls).toBe(2);
+    expect(await quotaUsed()).toBe(2);
+    // Nothing left today: refused before any call.
     expect(await codeOf(generateDescriptionsForMenu(db, owner(), { restaurantId: RID }, deps(api)))).toBe("ai-quota-reached");
-    expect(api.calls).toBe(0);
+    expect(api.calls).toBe(2);
   });
 
   it("sends large menus as a batch, then writes the drafts when it ends", async () => {

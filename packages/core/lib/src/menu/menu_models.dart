@@ -244,7 +244,11 @@ enum MenuLabelKind {
   dietary('dietaryLabels'),
 
   /// `itemTags/{id}`: zero or more per item (FR-033).
-  tag('itemTags');
+  tag('itemTags'),
+
+  /// `restaurants/{rid}/tags/{id}` (M15): the restaurant's own tags. Item
+  /// `tagIds` mix them with platform tags.
+  restaurantTag('tags');
 
   const MenuLabelKind(this.collection);
 
@@ -278,9 +282,18 @@ class MenuLabel {
     name: data['name'] as String? ?? id,
     icon: data['icon'] as String? ?? '',
     color: parseHexColor(data['color']),
-    sort: _int(data['sort']),
-    retired: data['retired'] == true,
+    // Restaurant tags (M15) sort after platform tags, by `sequence`; a
+    // deleted one behaves as retired (kept on items, not offered).
+    sort: kind == MenuLabelKind.restaurantTag
+        ? 100000 + _int(data['sequence'])
+        : _int(data['sort']),
+    retired: kind == MenuLabelKind.restaurantTag
+        ? data['deletedAt'] != null
+        : data['retired'] == true,
   );
+
+  /// True for a tag the restaurant made itself (M15).
+  bool get isRestaurantTag => kind == MenuLabelKind.restaurantTag;
 
   final String id;
   final MenuLabelKind kind;

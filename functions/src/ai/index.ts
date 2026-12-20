@@ -11,7 +11,7 @@ import { getFirestore } from "firebase-admin/firestore";
 import { getStorage } from "firebase-admin/storage";
 import * as logger from "firebase-functions/logger";
 import { defineSecret } from "firebase-functions/params";
-import { onDocumentUpdated } from "firebase-functions/v2/firestore";
+import { onDocumentUpdated, onDocumentWritten } from "firebase-functions/v2/firestore";
 import { onCall, onRequest } from "firebase-functions/v2/https";
 import { onSchedule } from "firebase-functions/v2/scheduler";
 
@@ -21,6 +21,7 @@ import { anthropicApiKey } from "./claudeClient";
 import { aiEnforceAppCheck } from "./config";
 import * as aiAdmin from "./admin";
 import * as descriptions from "./descriptions";
+import * as dishImages from "./dishImages";
 import * as menuImport from "./menuImport";
 
 /**
@@ -50,6 +51,17 @@ export function storageImportStore(): menuImport.ImportStore {
   };
 }
 
+
+/** Illustration files in the default bucket (M15). */
+export function storageIllustrationStore(): dishImages.IllustrationStore {
+  const bucket = () => getStorage().bucket();
+  return {
+    read: async (path) => (await bucket().file(path).download())[0],
+    write: async (path, data, { contentType, metadata }) => {
+      await bucket().file(path).save(data, { resumable: false, contentType, metadata: { contentType, cacheControl: "private, max-age=0", metadata } });
+    },
+  };
+}
 
 const callable = (timeoutSeconds: number) => ({
   secrets: [anthropicApiKey],
@@ -112,6 +124,32 @@ export const onMenuImportQueued = onDocumentUpdated(
       return;
     }
     await menuImport.runMenuImport(getFirestore(), after.ref, { store: storageImportStore() });
+  },
+);
+
+/** Callable: queues a Claude-drawn illustration for each dish (M15). */
+export const generateDishImages = onCall({ enforceAppCheck: aiEnforceAppCheck() }, async (request) =>
+  dishImages.generateDishImages(getFirestore(), request.auth, request.data));
+
+/** Callable: approve (becomes the dish image) or discard an illustration (M15). No Claude call. */
+export const reviewDishImage = onCall({ enforceAppCheck: aiEnforceAppCheck() }, async (request) =>
+  dishImages.reviewDishImage(getFirestore(), request.auth, request.data, { store: storageIllustrationStore() }));
+
+/**
+ * Trigger: draws one queued dish illustration (M15). One run per dish, so a
+ * long menu never hits the timeout. Skipped with the emulator placeholder key.
+ */
+export const onAiImageQueued = onDocumentWritten(
+  { document: "restaurants/{rid}/aiImages/{itemId}", secrets: [anthropicApiKey], timeoutSeconds: 300, memory: "1GiB", maxInstances: 10 },
+  async (event) => {
+    const before = event.data?.before.data();
+    const after = event.data?.after;
+    if (!after?.exists || before?.status === "queued" || after.get("status") !== "queued") return;
+    if (PLACEHOLDER_KEY.test(anthropicApiKey.value())) {
+      logger.warn("ai.images.skipped: no API key in this environment", { itemId: event.params.itemId });
+      return;
+    }
+    await dishImages.drawDishImage(getFirestore(), after.ref, { store: storageIllustrationStore() });
   },
 );
 

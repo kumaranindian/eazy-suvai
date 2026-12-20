@@ -2504,6 +2504,19 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String aiBulkQuotaLeft(int skipped) {
+    String _temp0 = intl.Intl.pluralLogic(
+      skipped,
+      locale: localeName,
+      other:
+          '$skipped more dishes are left: today\'s AI limit is used up. Run it again tomorrow.',
+      one:
+          '1 more dish is left: today\'s AI limit is used up. Run it again tomorrow.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String aiBulkQueued(int count) {
     return 'Writing $count descriptions. This can take a while; you can keep working and come back to review them.';
   }
@@ -2766,4 +2779,509 @@ class AppLocalizationsEn extends AppLocalizations {
   String planAiUsageChat(int count, int max) {
     return 'Chat messages: $count of $max';
   }
+
+  @override
+  String get tagNew => 'New tag';
+
+  @override
+  String get tagNewTitle => 'New tag';
+
+  @override
+  String get tagNameLabel => 'Tag name';
+
+  @override
+  String get tagNameHelper =>
+      'For example Jain, Kids or Ramadan special. Up to 30 characters.';
+
+  @override
+  String get tagCreate => 'Create tag';
+
+  @override
+  String get illustrationsTitle => 'Dish illustrations';
+
+  @override
+  String get illustrationsIntro =>
+      'AI draws an illustration of each dish. They are illustrations, not photos of your food. Approve the ones you like: they become the dish photo and show on your menu after you publish.';
+
+  @override
+  String get illustrationsButton => 'Draw dish illustrations with AI';
+
+  @override
+  String illustrationsBannerDrawing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Drawing $count illustrations…',
+      one: 'Drawing 1 illustration…',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String illustrationsBannerReady(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count illustrations to review',
+      one: '1 illustration to review',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String illustrationsProgress(int done, int total) {
+    return 'Drawn $done of $total';
+  }
+
+  @override
+  String illustrationsDrawMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Draw for $count dishes without a photo',
+      one: 'Draw for 1 dish without a photo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String illustrationsDrawTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Draw $count illustrations?',
+      one: 'Draw 1 illustration?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String illustrationsDrawMessage(int count, int limit) {
+    return 'Each dish uses 1 of your $limit illustrations a day. You review every one before it is used.';
+  }
+
+  @override
+  String get illustrationsDrawConfirm => 'Draw';
+
+  @override
+  String illustrationsQueued(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Drawing $count illustrations. They appear here over the next few minutes.',
+      one: 'Drawing 1 illustration. It appears here in a minute or two.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get illustrationsEmptyTitle => 'Nothing to review';
+
+  @override
+  String get illustrationsEmptyMessage =>
+      'New illustrations appear here for you to approve.';
+
+  @override
+  String get illustrationDrawing => 'Drawing…';
+
+  @override
+  String get illustrationFailed => 'Couldn\'t draw this one. Try again.';
+
+  @override
+  String get illustrationReplacesPhoto =>
+      'Approving replaces the current photo.';
+
+  @override
+  String get illustrationAiNote => 'AI illustration';
+
+  @override
+  String get illustrationApprove => 'Use it';
+
+  @override
+  String get illustrationRedraw => 'Draw again';
+
+  @override
+  String get illustrationDiscard => 'Discard';
+
+  @override
+  String illustrationApproved(String name) {
+    return 'Illustration added to $name';
+  }
+
+  @override
+  String get illustrationDiscarded => 'Illustration discarded';
+
+  @override
+  String illustrationOf(String name) {
+    return 'AI illustration of $name';
+  }
+
+  @override
+  String get importOrganizedNote =>
+      'AI sorted the dishes into sections and suggested tags. Check them; use the move button to put a dish in another section.';
+
+  @override
+  String get importOrganizeFailed =>
+      'The dishes are in the sections printed on the menu. AI could not sort them this time.';
+
+  @override
+  String get importMoveTo => 'Move to another section';
+
+  @override
+  String get importAddTag => 'Add tag';
+
+  @override
+  String importRemoveTag(String name) {
+    return 'Remove tag $name';
+  }
+
+  @override
+  String get importTagNew => 'New tag, created when you import';
+
+  @override
+  String get importConfirmTitle => 'Add these to your menu?';
+
+  @override
+  String importConfirmDishes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dishes',
+      one: '1 dish',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importConfirmExisting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Some go into $count sections you already have.',
+      one: 'Some go into 1 section you already have.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importConfirmNewCategories(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count new sections',
+      one: '1 new section',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importConfirmNewTags(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count new tags',
+      one: '1 new tag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importConfirmIllustrate(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Draw an AI illustration for each of the $count dishes',
+      one: 'Draw an AI illustration for the dish',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importConfirmIllustrateNote(int limit) {
+    return 'Uses 1 of your $limit illustrations a day per dish. You approve each one.';
+  }
+
+  @override
+  String importIllustrationsQueued(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'AI is drawing $count illustrations for you to review.',
+      one: 'AI is drawing 1 illustration for you to review.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importReviewIllustrations => 'Review illustrations';
+
+  @override
+  String get importStepUpload => 'Upload';
+
+  @override
+  String get importStepRead => 'AI reads';
+
+  @override
+  String get importStepReview => 'Review & map';
+
+  @override
+  String get importStepConfirm => 'Confirm';
+
+  @override
+  String get importStepDone => 'Done';
+
+  @override
+  String importStepOf(int step, int total, String name) {
+    return 'Step $step of $total: $name';
+  }
+
+  @override
+  String get importFileWaiting => 'Waiting';
+
+  @override
+  String get importFileUploading => 'Uploading…';
+
+  @override
+  String get importFileUploaded => 'Uploaded';
+
+  @override
+  String get importStarting => 'Starting the reader…';
+
+  @override
+  String importProgressUploaded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files uploaded',
+      one: '1 file uploaded',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importProgressWaiting => 'Waiting to start';
+
+  @override
+  String get importProgressPreparing => 'Getting the pages ready';
+
+  @override
+  String get importProgressReading => 'Reading dishes and prices';
+
+  @override
+  String importProgressPages(int done, int total) {
+    return '$done of $total pages read';
+  }
+
+  @override
+  String get importProgressOrganizing =>
+      'Sorting dishes into sections and suggesting tags';
+
+  @override
+  String get importProgressReview => 'Ready for you to review';
+
+  @override
+  String importSummary(int selected, int total) {
+    return '$selected of $total dishes selected';
+  }
+
+  @override
+  String importAttentionCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count need attention',
+      one: '1 needs attention',
+      zero: 'Everything looks good',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importAttentionTitle => 'Needs your attention';
+
+  @override
+  String get importAttentionHelp =>
+      'Fix these before you save. Use Show to see only those dishes.';
+
+  @override
+  String get importAllGood =>
+      'Every selected dish has a name, price and Veg / Non-veg mark. Check the sections, then save.';
+
+  @override
+  String importIssueNoPrice(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dishes have no price',
+      one: '1 dish has no price',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importIssueNoDiet(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dishes need Veg / Non-veg',
+      one: '1 dish needs Veg / Non-veg',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importIssueNoName(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dishes have no name',
+      one: '1 dish has no name',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importIssueUnsure(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dishes were hard to read: compare them with the photo',
+      one: '1 dish was hard to read: compare it with the photo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importIssueDuplicate(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dishes are already on your menu and are left out',
+      one: '1 dish is already on your menu and is left out',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importShow => 'Show';
+
+  @override
+  String get importSetAllDiet => 'Set all to…';
+
+  @override
+  String get importLooksRight => 'Looks right';
+
+  @override
+  String importFilterAll(int count) {
+    return 'All ($count)';
+  }
+
+  @override
+  String importFilterAttention(int count) {
+    return 'Needs attention ($count)';
+  }
+
+  @override
+  String importFilterLeftOut(int count) {
+    return 'Left out ($count)';
+  }
+
+  @override
+  String get importFilterEmpty => 'No dishes here.';
+
+  @override
+  String importSectionsTitle(int count) {
+    return 'Sections ($count)';
+  }
+
+  @override
+  String get importSectionsHelp =>
+      'Each section read from your menu becomes a new section, or its dishes go into a section you already have.';
+
+  @override
+  String get importSectionTarget => 'Goes into';
+
+  @override
+  String get importSectionTargetNew => 'A new section';
+
+  @override
+  String get importSectionNew => 'New';
+
+  @override
+  String get importColAdd => 'Add';
+
+  @override
+  String get importColDish => 'Dish';
+
+  @override
+  String get importColSection => 'Section';
+
+  @override
+  String get importColPrice => 'Price';
+
+  @override
+  String get importColDiet => 'Veg / Non-veg';
+
+  @override
+  String get importColTags => 'Tags';
+
+  @override
+  String get importColPage => 'Page';
+
+  @override
+  String importRowActions(String name) {
+    return 'More for $name';
+  }
+
+  @override
+  String get importSplitVeg => 'Split into Veg and Non-veg';
+
+  @override
+  String get importAddVersion => 'Add another version (size or portion)';
+
+  @override
+  String get importEditDescription => 'Description';
+
+  @override
+  String get importRemoveRow => 'Remove this row';
+
+  @override
+  String get importVariantVeg => 'Veg';
+
+  @override
+  String get importVariantNonVeg => 'Non-veg';
+
+  @override
+  String importVersionOf(String label) {
+    return 'Version: $label';
+  }
+
+  @override
+  String get importSplitDone => 'Split into two dishes. Add the Non-veg price.';
+
+  @override
+  String get importNewTagHint => 'New tag name';
+
+  @override
+  String importPreviewTitle(int page) {
+    return 'Menu photo · page $page';
+  }
+
+  @override
+  String get importPreviewHide => 'Hide photo';
+
+  @override
+  String importConfirmPairs(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dishes have separate Veg and Non-veg versions.',
+      one: '1 dish has separate Veg and Non-veg versions.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importBackToReview => 'Back to review';
 }

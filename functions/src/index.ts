@@ -30,12 +30,15 @@ export { changeSlug, onRestaurantUpdated } from "./restaurant";
 export {
   createCategory,
   createItem,
+  createTag,
   deleteCategory,
   deleteItems,
+  deleteTag,
   moveItems,
   onCategoryWrite,
   onItemWrite,
   restoreDeleted,
+  updateTag,
 } from "./menu";
 export { discardDraft, previewMenu, publishMenu, rollbackMenu } from "./publishing";
 export { renderMenu } from "./public";
@@ -73,11 +76,14 @@ export {
   discardMenuImport,
   generateDescriptionsForMenu,
   generateDishDescriptions,
+  generateDishImages,
   menuAssistant,
+  onAiImageQueued,
   onMenuImportQueued,
   pollAiBatches,
   processMenuImport,
   reviewDishDescription,
+  reviewDishImage,
   setAiOverrides,
   startMenuImport,
 } from "./ai";

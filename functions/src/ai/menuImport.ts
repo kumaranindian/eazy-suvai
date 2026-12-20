@@ -31,10 +31,12 @@ import { parseInput } from "../lib/validation";
 import { sniffImageFormat } from "../media/image-types";
 import { assertWithinLimit, isLive, nextSequence } from "../menu/menu-callables";
 import { MENU_LIMITS, SEQUENCE_GAP } from "../menu/schemas";
+import { assertTagIds, TAG_LIMITS, tagColorFor, tagKey, tagName, tagsCol } from "../menu/tags";
 import { assertAiCaller, type AiCaller } from "./access";
 import { callStructured, type ClaudeDeps } from "./claudeClient";
 import { MAX_TOKENS, TIMEOUT_MS } from "./config";
 import { pool } from "./descriptions";
+import { applyOrganize, organizeInput, type KnownTag, type OrganizeContext } from "./menuImportOrganize";
 import { labelIdsByIcon, mergePages, MAX_IMPORT_CATEGORIES, MAX_IMPORT_ITEMS, type ImportResult } from "./menuImportMerge";
 import {
   importedPageSchema,
@@ -43,6 +45,7 @@ import {
   menuImportUserText,
   type ImportedPage,
 } from "./prompts/menuImport";
+import { MENU_ORGANIZE_PROMPT_VERSION, menuOrganizeSystem, menuOrganizeUserText, organizeAnswerSchema } from "./prompts/menuOrganize";
 import { reserveQuota } from "./quota";
 import { firestoreUsageRecorder } from "./usage";
 
@@ -67,7 +70,10 @@ export const IMPORT_LIMITS = {
 /** Claude's base64 image limit is 5 MB; stay under it. */
 const MAX_IMAGE_BYTES = 4_500_000;
 
-export type ImportStatus = "uploading" | "queued" | "processing" | "ready_for_review" | "committed" | "failed" | "discarded";
+/** `progress.stage` while an import is `processing` (shown live in the owner app). */
+export type ImportStage = "preparing" | "reading" | "organizing";
+
+export type ImportStatus ="uploading" | "queued" | "processing" | "ready_for_review" | "committed" | "failed" | "discarded";
 
 /** The Storage objects of an import (tests pass a fake). */
 export interface ImportStore {
@@ -104,6 +110,17 @@ const commitItemSchema = z
     description: z.string().trim().max(MENU_LIMITS.itemDescription).default(""),
     priceMinor: z.number().int().min(0).max(MENU_LIMITS.maxPriceMinor),
     dietaryLabelId: docId,
+    /** Keys into the commit's `tags` (M15). */
+    tagKeys: z.array(z.string().min(1).max(20)).max(MENU_LIMITS.maxTags).default([]),
+  })
+  .strict();
+
+const commitTagSchema = z
+  .object({
+    key: z.string().min(1).max(20),
+    name: tagName,
+    /** A platform or restaurant tag; null creates a restaurant tag. */
+    existingTagId: docId.nullable().default(null),
   })
   .strict();
 
@@ -125,8 +142,19 @@ export const commitImportSchema = z
       .min(1)
       .max(MAX_IMPORT_CATEGORIES)
       .refine((cs) => cs.reduce((n, c) => n + c.items.length, 0) <= MAX_IMPORT_ITEMS, "too many dishes"),
+    tags: z
+      .array(commitTagSchema)
+      .max(40)
+      .default([])
+      .refine((ts) => new Set(ts.map((t) => t.key)).size === ts.length, "duplicate tag key"),
   })
-  .strict();
+  .strict()
+  .superRefine((v, ctx) => {
+    const keys = new Set(v.tags.map((t) => t.key));
+    if (v.categories.some((c) => c.items.some((i) => i.tagKeys.some((k) => !keys.has(k))))) {
+      ctx.addIssue({ code: "custom", message: "unknown tag key", path: ["categories"] });
+    }
+  });
 
 const importRef = (db: Firestore, rid: string, id: string) => db.doc(`restaurants/${rid}/menuImports/${id}`);
 export const importPrefix = (rid: string, id: string) => `restaurants/${rid}/menu-imports/${id}/`;
@@ -340,7 +368,12 @@ export async function runMenuImport(db: Firestore, ref: DocumentReference, deps:
     const since = s.processingAt instanceof Timestamp ? s.processingAt.toMillis() : 0;
     const free = s.status === "queued" || (s.status === "processing" && now.getTime() - since > PROCESSING_LEASE_MS);
     if (!free) return null;
-    tx.update(ref, { status: "processing", processingAt: Timestamp.fromDate(now), updatedAt: Timestamp.fromDate(now) });
+    tx.update(ref, {
+      status: "processing",
+      processingAt: Timestamp.fromDate(now),
+      progress: { stage: "preparing" satisfies ImportStage, pagesTotal: 0, pagesDone: 0 },
+      updatedAt: Timestamp.fromDate(now),
+    });
     return s;
   });
   if (!claimed) return null;
@@ -357,6 +390,13 @@ export async function runMenuImport(db: Firestore, ref: DocumentReference, deps:
     return "failed" as const;
   };
 
+  // Progress shown live in the owner app. Best effort: a failed write never
+  // fails the import.
+  const setProgress = async (fields: Data) => {
+    const data = "stage" in fields ? { progress: fields } : fields;
+    await ref.update({ ...data, updatedAt: Timestamp.fromDate(nowOf(deps)) }).catch(() => undefined);
+  };
+
   try {
     const restaurant = dataOf(await db.doc(`restaurants/${rid}`).get()) ?? {};
     const currency = typeof restaurant.currency === "string" ? restaurant.currency : "INR";
@@ -365,6 +405,7 @@ export async function runMenuImport(db: Firestore, ref: DocumentReference, deps:
     const buffers = await Promise.all(files.map((f) => deps.store.read(importPrefix(rid, ref.id) + f.name)));
     const prepared = await preparePages(buffers);
     if (prepared.pages.length === 0) return await fail("no-readable-page");
+    await setProgress({ stage: "reading", pagesTotal: prepared.pages.length, pagesDone: 0 });
 
     const recordUsage = deps.recordUsage ?? firestoreUsageRecorder(db, deps.clock);
     let lastError: unknown;
@@ -387,6 +428,7 @@ export async function runMenuImport(db: Firestore, ref: DocumentReference, deps:
         { ...deps, recordUsage },
       );
       model = r.model;
+      await setProgress({ "progress.pagesDone": FieldValue.increment(1) });
       return r.data;
     });
     const pages: (ImportedPage | null)[] = settled.map((s) => {
@@ -396,26 +438,39 @@ export async function runMenuImport(db: Firestore, ref: DocumentReference, deps:
     });
     if (pages.every((p) => p === null)) return await fail(appErrorCodeOf(lastError) ?? "ai-failed");
 
-    const [labels, categories, items] = await Promise.all([
+    const [labels, categories, items, platformTags, ownTags] = await Promise.all([
       db.collection("dietaryLabels").get(),
       db.collection(`restaurants/${rid}/categories`).get(),
       db.collection(`restaurants/${rid}/items`).where("deletedAt", "==", null).get(),
+      db.collection("itemTags").get(),
+      db.collection(`restaurants/${rid}/tags`).get(),
     ]);
-    const result: ImportResult = mergePages(pages, {
+    const existingCategories = categories.docs.filter((d) => isLive(d.data())).map((d) => ({ id: d.id, name: String(d.get("name") ?? "") }));
+    let result: ImportResult = mergePages(pages, {
       currency,
       labels: labelIdsByIcon(labels.docs.map((d) => ({ id: d.id, data: d.data() }))),
-      existingCategories: categories.docs.filter((d) => isLive(d.data())).map((d) => ({ id: d.id, name: String(d.get("name") ?? "") })),
+      existingCategories,
       existingItems: items.docs.map((d) => ({ id: d.id, name: String(d.get("name") ?? "") })),
       untitledCategory: UNTITLED_CATEGORY,
     });
     result.warnings.unshift(...prepared.warnings);
     if (result.categories.length === 0) return await fail("nothing-found");
 
+    // M15: one more call sorts the dishes into logical categories and
+    // proposes tags. If it fails, the owner reviews the printed grouping.
+    const known: KnownTag[] = [
+      ...platformTags.docs.filter((d) => d.get("retired") !== true).map((d) => ({ id: d.id, name: String(d.get("name") ?? ""), platform: true })),
+      ...ownTags.docs.filter((d) => isLive(d.data())).map((d) => ({ id: d.id, name: String(d.get("name") ?? ""), platform: false })),
+    ].filter((t) => t.name !== "");
+    await setProgress({ "progress.stage": "organizing" satisfies ImportStage });
+    result = await organizeImport(result, { existingCategories, tags: known }, { ...deps, recordUsage }, rid, timeZone);
+
     await ref.update({
       status: "ready_for_review" satisfies ImportStatus,
       result: { ...result, currency, pages: prepared.pages.map((p) => p.file) },
       model,
       promptVersion: MENU_IMPORT_PROMPT_VERSION,
+      organizePromptVersion: result.organized ? MENU_ORGANIZE_PROMPT_VERSION : null,
       updatedAt: Timestamp.fromDate(nowOf(deps)),
     });
     logger.info("ai.menuImport.ready", {
@@ -428,6 +483,35 @@ export async function runMenuImport(db: Firestore, ref: DocumentReference, deps:
     return "ready_for_review";
   } catch (error) {
     return fail(appErrorCodeOf(error) ?? "internal");
+  }
+}
+
+/**
+ * The organise step (M15): one Claude call over every dish. Never fails the
+ * import: on any error the merged result is returned with the warning
+ * `organize-failed`.
+ */
+export async function organizeImport(result: ImportResult, ctx: OrganizeContext, deps: ClaudeDeps, restaurantId: string, timeZone?: string): Promise<ImportResult> {
+  try {
+    const r = await callStructured(
+      {
+        feature: "menuImport",
+        restaurantId,
+        timeZone,
+        tier: "quality",
+        promptVersion: MENU_ORGANIZE_PROMPT_VERSION,
+        system: menuOrganizeSystem(),
+        messages: [{ role: "user", content: [{ type: "text", text: menuOrganizeUserText(organizeInput(result, ctx)) }] }],
+        schema: organizeAnswerSchema,
+        maxTokens: MAX_TOKENS.menuOrganize,
+        timeoutMs: TIMEOUT_MS.organize,
+      },
+      deps,
+    );
+    return applyOrganize(result, r.data, ctx);
+  } catch (error) {
+    logger.warn("ai.menuImport.organizeFailed", { restaurantId, code: appErrorCodeOf(error) ?? "internal" });
+    return { ...result, warnings: [...result.warnings, "organize-failed"] };
   }
 }
 
@@ -444,7 +528,7 @@ export async function runMenuImport(db: Firestore, ref: DocumentReference, deps:
  *
  * @return The new category and item ids.
  */
-export async function commitMenuImport(db: Firestore, auth: CallerAuth | undefined | null, data: unknown, deps: { clock?: () => Date } = {}): Promise<{ categoryIds: string[]; itemIds: string[] }> {
+export async function commitMenuImport(db: Firestore, auth: CallerAuth | undefined | null, data: unknown, deps: { clock?: () => Date } = {}): Promise<{ categoryIds: string[]; itemIds: string[]; tagIds: string[] }> {
   assertSignedIn(auth);
   const input = parseInput(commitImportSchema, data);
   const caller = await assertAiCaller(auth, input.restaurantId, "menuImport", { db: db as never, requireEnabled: false });
@@ -481,7 +565,52 @@ export async function commitMenuImport(db: Firestore, auth: CallerAuth | undefin
     assertWithinLimit("items", liveItemCount, newItems, limits, planId);
     assertWithinLimit("categories", liveCategories.size, newCategories, limits, planId);
 
+    // M15: tags. Existing ones must still exist; new names reuse a live
+    // restaurant tag with the same name, else become new restaurant tags.
+    const usedKeys = new Set(input.categories.flatMap((c) => c.items.flatMap((i) => i.tagKeys)));
+    const usedTags = input.tags.filter((t) => usedKeys.has(t.key));
+    await assertTagIds(tx, db, rid, [...new Set(usedTags.flatMap((t) => (t.existingTagId ? [t.existingTagId] : [])))]);
+    const ownTags = await tx.get(tagsCol(db, rid));
+    const liveOwnTags = ownTags.docs.filter((d) => isLive(d.data()));
+    const ownByKey = new Map(liveOwnTags.map((d) => [String(d.get("nameKey") ?? tagKey(String(d.get("name") ?? ""))), d.id]));
+    const tagIdByKey = new Map<string, string>();
+    const newTagDocs: { ref: DocumentReference; name: string; nameKey: string }[] = [];
+    for (const t of usedTags) {
+      if (t.existingTagId) {
+        tagIdByKey.set(t.key, t.existingTagId);
+        continue;
+      }
+      const k = tagKey(t.name);
+      if (!k) throw appError("invalid-input", "Tag name needs a letter or digit.", { field: "tags" });
+      const had = ownByKey.get(k);
+      if (had) {
+        tagIdByKey.set(t.key, had);
+        continue;
+      }
+      const tref = tagsCol(db, rid).doc();
+      newTagDocs.push({ ref: tref, name: t.name, nameKey: k });
+      ownByKey.set(k, tref.id);
+      tagIdByKey.set(t.key, tref.id);
+    }
+    if (liveOwnTags.length + newTagDocs.length > TAG_LIMITS.maxPerRestaurant) {
+      throw appError("limit-reached", `A restaurant can have ${TAG_LIMITS.maxPerRestaurant} tags.`, { limit: "tags", max: TAG_LIMITS.maxPerRestaurant });
+    }
+
     const stamp = FieldValue.serverTimestamp();
+    let tagSequence = ownTags.docs.reduce((m, d) => Math.max(m, Number(d.get("sequence")) || 0), 0);
+    newTagDocs.forEach((t, n) => {
+      tagSequence += SEQUENCE_GAP;
+      tx.create(t.ref, {
+        name: t.name,
+        nameKey: t.nameKey,
+        color: tagColorFor(ownTags.size + n),
+        sequence: tagSequence,
+        deletedAt: null,
+        createdAt: stamp,
+        updatedAt: stamp,
+        importId: input.importId,
+      });
+    });
     let categorySequence = nextSequence(allCategories.docs.map((d) => d.data()));
     const categoryIds: string[] = [];
     const itemIds: string[] = [];
@@ -515,7 +644,7 @@ export async function commitMenuImport(db: Firestore, auth: CallerAuth | undefin
           image: null,
           priceMinor: item.priceMinor,
           dietaryLabelId: item.dietaryLabelId,
-          tagIds: [],
+          tagIds: [...new Set(item.tagKeys.map((k) => tagIdByKey.get(k)).filter((id): id is string => !!id))],
           available: true,
           featured: false,
           sequence: itemSequence,
@@ -539,10 +668,10 @@ export async function commitMenuImport(db: Firestore, auth: CallerAuth | undefin
       status: "committed" satisfies ImportStatus,
       committedAt: Timestamp.fromDate(now),
       committedBy: caller.uid,
-      created: { categories: categoryIds.length, items: itemIds.length },
+      created: { categories: categoryIds.length, items: itemIds.length, tags: newTagDocs.length },
       updatedAt: Timestamp.fromDate(now),
     });
-    return { categoryIds, itemIds };
+    return { categoryIds, itemIds, tagIds: newTagDocs.map((t) => t.ref.id) };
   });
 
   await auditAdmin(db, caller, "ai.menuImportCommit", { importId: input.importId, items: out.itemIds.length });

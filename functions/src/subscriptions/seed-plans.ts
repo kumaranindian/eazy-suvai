@@ -42,9 +42,11 @@ export const SEED_PLANS = [
       aiDescriptions: false,
       aiMenuImport: false,
       aiChat: false,
+      aiImages: false,
       aiDailyDescriptions: 100,
       aiDailyImports: 5,
       aiDailyChat: 500,
+      aiDailyImages: 50,
     },
   },
   {
@@ -68,9 +70,11 @@ export const SEED_PLANS = [
       aiDescriptions: true,
       aiMenuImport: true,
       aiChat: true,
+      aiImages: true,
       aiDailyDescriptions: 100,
       aiDailyImports: 5,
       aiDailyChat: 500,
+      aiDailyImages: 50,
     },
   },
 ] as const;

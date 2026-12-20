@@ -25,6 +25,7 @@ import { FieldValue, type DocumentReference, type Firestore } from "firebase-adm
 
 import { writeAudit } from "../lib/audit";
 import { getPlanFeatures, restaurantPlanFeatures, type PlanFeatures } from "../lib/plan-limits";
+import { liveTagMap } from "../menu/tags";
 import { loadVersion, readerFor } from "../publishing/draft-reader";
 import { readStale, writeVersion } from "../publishing/publish";
 import {
@@ -146,9 +147,10 @@ export async function applyPlanLimits(
       const n0 = fresh.publishedVersion as number;
       const current = await loadVersion(db, read, restaurantId, n0);
       if (!current?.source) return null;
-      const [labels, tags, theme, live] = await Promise.all([
+      const [labels, tags, ownTags, theme, live] = await Promise.all([
         tx.get(db.collection("dietaryLabels")),
         tx.get(db.collection("itemTags")),
+        tx.get(db.collection(`restaurants/${restaurantId}/tags`)),
         themeId ? tx.get(db.doc(`themes/${themeId}`)) : Promise.resolve(null),
         tx.get(db.doc(`restaurants/${restaurantId}/live/availability`)),
       ]);
@@ -166,7 +168,7 @@ export async function applyPlanLimits(
         categories: source.categories,
         items: source.items.map((i) => ({ id: i.id, data: { ...i.data, available: availability[i.id] !== false } })),
         labels: Object.fromEntries(labels.docs.map((d) => [d.id, d.data()])),
-        tags: Object.fromEntries(tags.docs.map((d) => [d.id, d.data()])),
+        tags: { ...Object.fromEntries(tags.docs.map((d) => [d.id, d.data()])), ...liveTagMap(ownTags.docs.map((d) => ({ id: d.id, data: d.data() }))) },
         themeTokens: theme?.get("tokens") ?? null,
         imageUrls: source.imageUrls,
       });

@@ -54,6 +54,13 @@ abstract class MenuRepository {
   /// Platform dietary labels or item tags (FR-104).
   Stream<List<MenuLabel>> watchLabels(MenuLabelKind kind);
 
+  /// The restaurant's own tags (M15), deleted ones included (as retired).
+  Stream<List<MenuLabel>> watchRestaurantTags(String restaurantId);
+
+  /// `createTag`: returns the tag id (an existing tag with the same name
+  /// is returned instead of a duplicate).
+  Future<String> createTag(String restaurantId, String name);
+
   /// Returns the new category id.
   Future<String> createCategory(
     String restaurantId, {
@@ -167,6 +174,24 @@ class FirestoreMenuRepository implements MenuRepository {
           for (final d in s.docs) MenuLabel.fromMap(kind, d.id, d.data()),
         ],
       );
+
+  @override
+  Stream<List<MenuLabel>> watchRestaurantTags(String restaurantId) =>
+      _col(restaurantId, 'tags').snapshots().map(
+        (s) => [
+          for (final d in s.docs)
+            MenuLabel.fromMap(MenuLabelKind.restaurantTag, d.id, d.data()),
+        ],
+      );
+
+  @override
+  Future<String> createTag(String restaurantId, String name) async {
+    final r = await _call('createTag', {
+      'restaurantId': restaurantId,
+      'name': name,
+    });
+    return r['id']! as String;
+  }
 
   @override
   Future<String> createCategory(

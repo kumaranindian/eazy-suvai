@@ -49,7 +49,7 @@ import {
   type DescriptionOutput,
   type DishContext,
 } from "./prompts/descriptions";
-import { reserveQuota } from "./quota";
+import { quotaLeft, reserveQuota } from "./quota";
 import { firestoreUsageRecorder, type UsageRecorder } from "./usage";
 
 type Data = Record<string, unknown>;
@@ -138,12 +138,13 @@ async function lookups(db: Firestore, restaurantId: string, items: Data[]): Prom
     }
     return out;
   };
-  const [categories, labels, tags] = await Promise.all([
+  const [categories, labels, platformTags, ownTags] = await Promise.all([
     read(ids("categoryId").map((c) => `restaurants/${restaurantId}/categories/${c}`)),
     read(ids("dietaryLabelId").map((l) => `dietaryLabels/${l}`)),
     read(tagIds.map((t) => `itemTags/${t}`)),
+    read(tagIds.map((t) => `restaurants/${restaurantId}/tags/${t}`)),
   ]);
-  return { categories, labels, tags };
+  return { categories, labels, tags: new Map([...ownTags, ...platformTags]) };
 }
 
 /** The prompt input for one item. */
@@ -302,14 +303,16 @@ export async function pool<T, R>(tasks: readonly T[], limit: number, run: (t: T)
 
 export type BulkResult =
   | { mode: "none"; count: 0 }
-  | { mode: "sync"; count: number; succeeded: string[]; failed: { itemId: string; code: string }[] }
-  | { mode: "batch"; count: number; batchId: string };
+  | { mode: "sync"; count: number; succeeded: string[]; failed: { itemId: string; code: string }[]; skipped: number }
+  | { mode: "batch"; count: number; batchId: string; skipped: number };
 
 /**
  * Callable `generateDescriptionsForMenu`: drafts for many dishes.
  *
- * Reserves one quota unit per dish up front (all or nothing, so the owner
- * learns at once if today's quota is too small). Up to {@link SYNC_BULK_MAX}
+ * Runs for as many dishes as today's quota still allows, in menu order;
+ * `skipped` counts the dishes left for another day. Only a quota with
+ * nothing left is refused. One unit per dish is reserved up front. Up to
+ * {@link SYNC_BULK_MAX}
  * dishes are written before it returns; units of dishes that fail are given
  * back. Larger runs are sent as one Message Batch; only one batch may run per
  * restaurant at a time.
@@ -340,6 +343,19 @@ export async function generateDescriptionsForMenu(db: Firestore, auth: CallerAut
     .map((d) => ({ id: d.id, data: d.data() as Data }));
   if (items.length === 0) return { mode: "none", count: 0 };
 
+  // Fit the run to what is left today instead of refusing it outright.
+  const limit = caller.access.dailyLimit;
+  const { left, used } = await quotaLeft(db, {
+    restaurantId: input.restaurantId,
+    feature: "descriptions",
+    limit,
+    timeZone: str(caller.restaurant.timezone),
+    now: deps.clock?.(),
+  });
+  if (left === 0) throw appError("ai-quota-reached", "Today's AI limit is reached.", { feature: "descriptions", limit, used });
+  const skipped = Math.max(0, items.length - left);
+  if (skipped > 0) items.length = left;
+
   const names = await lookups(db, input.restaurantId, items.map((i) => i.data));
   const contexts = items.map((i) => ({
     id: i.id,
@@ -349,7 +365,7 @@ export async function generateDescriptionsForMenu(db: Firestore, auth: CallerAut
   if (contexts.length > SYNC_BULK_MAX) {
     const batchId = await submitDescriptionBatch(db, caller, contexts, input, deps);
     await auditAdmin(db, caller, "ai.descriptionsBatch", { count: contexts.length, batchId });
-    return { mode: "batch", count: contexts.length, batchId };
+    return { mode: "batch", count: contexts.length, batchId, skipped };
   }
 
   const quota = await reserveQuota(db, {
@@ -369,7 +385,7 @@ export async function generateDescriptionsForMenu(db: Firestore, auth: CallerAut
   });
   if (failed.length > 0) await quota.release(failed.length);
   await auditAdmin(db, caller, "ai.descriptionsGenerate", { itemIds: succeeded });
-  return { mode: "sync", count: contexts.length, succeeded, failed };
+  return { mode: "sync", count: contexts.length, succeeded, failed, skipped };
 }
 
 // ---- Batches ----------------------------------------------------------------
